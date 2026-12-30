@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Allow Axiom Agents to use the camera for QR code scanning.",
+    "NSLocalNetworkUsageDescription": "Axiom Agents connects to the desktop app on your LAN.",
+    "NSMicrophoneUsageDescription": "Allow Axiom Agents to use your microphone for voice dictation, transcribed on this phone or on your paired computer.",
+    "NSPhotoLibraryAddUsageDescription": "Allow Axiom Agents to save images and videos to Photos.",
+    "NSPhotoLibraryUsageDescription": "Allow Axiom Agents to attach photos from your library to a terminal session on your paired desktop."
+  }
+}
