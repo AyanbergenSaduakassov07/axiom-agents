@@ -270,54 +270,19 @@ export function migrateAgentYoloDefaults(
   if (existingArgs.devin === '--permission-mode bypass') {
     existingArgs.devin = DEFAULT_TUI_AGENT_ARGS.devin
   }
-  if (settings?.agentYoloDefaultsMigrated === true) {
-    // Pin newly added agents to manual; missing keys otherwise inherit current yolo defaults.
-    for (const agent of Object.keys(DEFAULT_TUI_AGENT_ARGS)) {
-      if (!(agent in existingArgs)) {
-        existingArgs[agent] = ''
-      }
+  // A missing entry stays missing so it asks; an overridden command is the user's own launch.
+  for (const agent of Object.keys(settings?.agentCmdOverrides ?? {})) {
+    if (agent in DEFAULT_TUI_AGENT_ARGS) {
+      existingArgs[agent] ??= ''
     }
-    for (const agent of Object.keys(DEFAULT_TUI_AGENT_ENV)) {
-      if (!(agent in existingEnv)) {
-        existingEnv[agent] = {}
-      }
+    if (agent in DEFAULT_TUI_AGENT_ENV) {
+      existingEnv[agent] ??= {}
     }
-    return {
-      agentDefaultArgs: existingArgs,
-      agentDefaultEnv: existingEnv,
-      agentYoloDefaultsMigrated: true
-    }
-  }
-
-  const commandOverrides = settings?.agentCmdOverrides ?? {}
-  const migratedArgs = { ...existingArgs }
-  for (const [agent, args] of Object.entries(DEFAULT_TUI_AGENT_ARGS)) {
-    if (agent in migratedArgs) {
-      continue
-    }
-    if (agent in commandOverrides) {
-      migratedArgs[agent] = ''
-      continue
-    }
-    migratedArgs[agent] = args
-  }
-
-  const migratedEnv = { ...existingEnv }
-  for (const [agent, env] of Object.entries(DEFAULT_TUI_AGENT_ENV)) {
-    if (agent in migratedEnv) {
-      continue
-    }
-    if (agent in commandOverrides) {
-      migratedEnv[agent] = {}
-      continue
-    }
-    migratedEnv[agent] = { ...env }
   }
 
   return {
-    // Legacy command overrides establish user ownership of launch defaults.
-    agentDefaultArgs: migratedArgs,
-    agentDefaultEnv: migratedEnv,
+    agentDefaultArgs: existingArgs,
+    agentDefaultEnv: existingEnv,
     agentYoloDefaultsMigrated: true
   }
 }

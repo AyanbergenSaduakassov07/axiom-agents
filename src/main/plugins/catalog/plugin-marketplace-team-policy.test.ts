@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import type { OrcaCloudCapabilities } from '#shared/orca-profiles/orca-cloud-capabilities'
 import {
   OFFICIAL_MARKETPLACE_GIT_SOURCE,
@@ -10,6 +10,7 @@ import {
 import { COMMUNITY_MARKETPLACE_GIT_SOURCE } from '#shared/plugins/catalog/plugin-install-link'
 import { PluginMarketplaceService } from './plugin-marketplace-service'
 import { PluginMarketplaceStore } from './plugin-marketplace-store'
+import { createStaleMarketplaceRefresh } from './plugin-marketplace-stale-refresh'
 
 it('protects managed catalogs from both governing teams and blocks excluded sources', async () => {
   const pluginsDataDir = await mkdtemp(join(tmpdir(), 'orca-plugin-policy-'))
@@ -46,14 +47,13 @@ it('protects managed catalogs from both governing teams and blocks excluded sour
       [internal.url, true],
       [secondInternal.url, true]
     ])
-    await expect(marketplace.addSource(community)).rejects.toThrow('turned off by your team')
+    await expect(marketplace.addSource(community)).rejects.toThrow('Upstream services')
     await expect(marketplace.removeSource(sources[1]!.id)).rejects.toThrow('managed by your team')
     await expect(marketplace.addSource(member)).rejects.toThrow('turned off by your team')
     expect(marketplace.allowsSource({ ...community, ref: 'member-branch' })).toBe(false)
 
     capabilities.flags['plugins.community'] = true
     expect((await marketplace.listSources()).map(({ source }) => source.url)).toEqual([
-      community.url,
       internal.url,
       secondInternal.url
     ])
@@ -66,11 +66,7 @@ it('protects managed catalogs from both governing teams and blocks excluded sour
     ])
 
     capabilities = undefined
-    expect((await marketplace.listSources()).map(({ source }) => source.url)).toEqual([
-      'https://github.com/stablyai/orca-plugins.git',
-      community.url,
-      member.url
-    ])
+    expect((await marketplace.listSources()).map(({ source }) => source.url)).toEqual([member.url])
   } finally {
     await rm(pluginsDataDir, { recursive: true, force: true })
   }
@@ -141,6 +137,43 @@ it('keeps discovery and install lookups within every governing version range and
     expect(await marketplace.findPlugin(otherSource.id, pluginKey)).toBeNull()
     policy.requiredPluginRules?.push({ pluginKey, catalog: internal, version: '^2.0.0' })
     expect(await marketplace.findPlugin(internalSource.id, pluginKey)).toBeNull()
+  } finally {
+    await rm(pluginsDataDir, { recursive: true, force: true })
+  }
+})
+
+it('never fetches an upstream catalog: saved, seeded or added', async () => {
+  const pluginsDataDir = await mkdtemp(join(tmpdir(), 'orca-plugin-upstream-'))
+  const store = new PluginMarketplaceStore(pluginsDataDir)
+  const fetcher = vi.fn(async () => ({
+    marketplaceCommit: 'a'.repeat(40),
+    marketplace: pluginMarketplaceListingSchema.parse({ name: 'Own', owner: 'acme', plugins: [] })
+  }))
+  const marketplace = new PluginMarketplaceService({ pluginsDataDir, store, fetcher })
+  try {
+    await store.addSource(OFFICIAL_MARKETPLACE_GIT_SOURCE)
+    await expect(marketplace.seedOfficialSource()).rejects.toThrow()
+    await marketplace.seedCommunitySource()
+    await createStaleMarketplaceRefresh(marketplace)(0)
+    await marketplace.refreshAll()
+    await expect(
+      marketplace.addSource({
+        kind: 'git',
+        url: 'git@github.com:StablyAI/orca-plugins',
+        ref: 'main'
+      })
+    ).rejects.toThrow('Upstream services are turned off')
+    expect(fetcher).not.toHaveBeenCalled()
+
+    await marketplace.addSource({
+      kind: 'git',
+      url: 'https://github.com/acme/catalog.git',
+      ref: 'main'
+    })
+    expect(fetcher).toHaveBeenCalledOnce()
+    expect((await marketplace.listSources()).map(({ source }) => source.url)).toEqual([
+      'https://github.com/acme/catalog.git'
+    ])
   } finally {
     await rm(pluginsDataDir, { recursive: true, force: true })
   }

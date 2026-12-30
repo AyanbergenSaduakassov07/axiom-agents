@@ -1,3 +1,4 @@
+import { assertNotUpstreamService } from '../../network/upstream-services'
 import type { Socket } from 'node:net'
 import WebSocket from 'ws'
 import { abortSignalReason, throwIfSignalAborted } from '../../concurrency/abort-signal-reason'
@@ -251,6 +252,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
           return
         }
         try {
+          assertNotUpstreamService(connection.endpoint)
           ws = new WebSocket(
             connection.endpoint,
             remoteRuntimeConnectOptions({ maxPayload: REMOTE_RUNTIME_MAX_WEBSOCKET_FRAME_BYTES })

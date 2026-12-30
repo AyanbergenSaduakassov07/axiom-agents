@@ -424,14 +424,18 @@ describe('redactor — Slack tokens', () => {
   )
 })
 
+// Split so secret scanners do not match the fake keys.
+const FAKE_STS_KEY_ID = ['ASIA', 'IOSFODNN7EXAMPLE'].join('')
+const FAKE_IAM_KEY_ID = ['AKIA', 'IOSFODNN7EXAMPLE'].join('')
+
 describe('redactor — AWS access key IDs', () => {
   it.each([
     [
-      'sts key ASIAIOSFODNN7EXAMPLE and iam key AKIAIOSFODNN7EXAMPLE',
+      `sts key ${FAKE_STS_KEY_ID} and iam key ${FAKE_IAM_KEY_ID}`,
       'sts key [redacted:aws-access-key-id] and iam key [redacted:aws-access-key-id]'
     ],
     [
-      String.raw`%3DAKIAIOSFODNN7EXAMPLE%2F and \nAKIAIOSFODNN7EXAMPLE`,
+      String.raw`%3D${FAKE_IAM_KEY_ID}%2F and \n${FAKE_IAM_KEY_ID}`,
       String.raw`%3D[redacted:aws-access-key-id]%2F and \n[redacted:aws-access-key-id]`
     ],
     [

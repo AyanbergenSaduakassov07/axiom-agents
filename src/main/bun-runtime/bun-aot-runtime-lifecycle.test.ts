@@ -3,7 +3,7 @@ import { once } from 'node:events'
 import { access, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   createBunAotRuntimeLifecycleController,
   pruneBunAotRuntimes
@@ -47,6 +47,9 @@ async function exists(path: string): Promise<boolean> {
     return false
   }
 }
+
+// The crash breaker needs a rollout policy in force; release-asset-policy tests cover its source.
+vi.mock('#shared/network/upstream-services', () => ({ isUpstreamServiceUrl: () => false }))
 
 describe('pruneBunAotRuntimes', () => {
   const dirs: string[] = []

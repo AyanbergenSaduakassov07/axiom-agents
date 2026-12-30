@@ -9,7 +9,11 @@ import { isFullTrustUIRenderer } from '../../ipc/ui'
 import { updaterErrorMessage } from './updater-coded-error'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import { getLoadedUpdateStatus, loadUpdaterService } from '../updater-service-slot'
-import { ensureAutoUpdaterConfigured } from './main-window-updater'
+import {
+  AUTO_UPDATE_ENABLED,
+  ensureAutoUpdaterConfigured,
+  reportNoUpdate
+} from './main-window-updater'
 
 export const UPDATER_IPC_CHANNELS = [
   'updater:getStatus',
@@ -33,7 +37,12 @@ export function registerUpdaterHandlers(): void {
 
   ipcMain.handle('updater:getStatus', () => getLoadedUpdateStatus())
   ipcMain.handle('updater:getVersion', () => app.getVersion())
-  ipcMain.handle('updater:check', async (_event, options?: UpdateCheckOptions) => {
+  ipcMain.handle('updater:check', async (event, options?: UpdateCheckOptions) => {
+    // A local build switch stays on this machine.
+    if (!AUTO_UPDATE_ENABLED && !options?.localBuild) {
+      reportNoUpdate(event.sender)
+      return
+    }
     await ensureAutoUpdaterConfigured()
     return (await loadUpdaterService()).checkForUpdatesFromMenu(options)
   })
@@ -72,6 +81,9 @@ export function registerUpdaterHandlers(): void {
     ): Promise<ReleaseBuildListResult> => {
       if (!RELEASE_CHANNELS.includes(channel)) {
         return { ok: false, channel, ...updaterCodedMessage('unknownReleaseChannel', { channel }) }
+      }
+      if (!AUTO_UPDATE_ENABLED) {
+        return { ok: true, channel, builds: [] }
       }
       try {
         return {

@@ -1,3 +1,5 @@
+import type { WebContents } from 'electron'
+import type { UpdateStatus } from '../../../shared/updater/update-status-types'
 import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
 import { join } from 'node:path'
@@ -148,7 +150,13 @@ function buildUpdaterSetupOptions(
 }
 
 // Axiom fork: the feed is upstream's release page, so the updater is never set up.
-const AUTO_UPDATE_ENABLED = false as boolean
+export const AUTO_UPDATE_ENABLED = false as boolean
+
+/** Answers a user's check without one, so the UI that asked stops waiting. */
+export function reportNoUpdate(webContents: Pick<WebContents, 'send'> | undefined): void {
+  const status: UpdateStatus = { state: 'not-available', userInitiated: true }
+  webContents?.send('updater:status', status)
+}
 
 async function setupAutoUpdaterWithAppProxy(
   mainWindow: BrowserWindow | null,

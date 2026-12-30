@@ -2,6 +2,7 @@ import {
   cleanCloudServiceUrl as cleanUrl,
   cleanCloudServiceOrigin as cleanOrigin
 } from '../../../shared/network/cloud-service-url'
+import { isUpstreamServiceUrl } from '../../../shared/network/upstream-services'
 import { resolvePushGatewayOrigin } from '../../runtime/push/push-gateway-origin'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { isDeviceManaged } from '../managed-policy/managed-policy-state'
@@ -24,7 +25,6 @@ export type OrcaCloudAuthConfig = {
 
 const DEFAULT_SCOPE = 'openid profile email offline_access'
 const PRODUCTION_CLIENT_ID = 'orca-desktop'
-const PRODUCTION_RELAY_DIRECTOR_URL = 'https://relay.onorca.dev'
 
 // Packaged main omits NODE_ENV; use packaged status to gate development auth overrides.
 // No installed environment (a bare Node import) reads as unpackaged, as Electron's absent `app` did.
@@ -60,7 +60,8 @@ export function getOrcaCloudAuthConfig(
   }
 
   const authBaseUrl = cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_AUTH_URL) ?? apiBaseUrl
-  return {
+  const relayUrl = cleanOrigin(effectiveEnv.ORCA_RELAY_URL, allowLoopbackHttp)
+  const result: { configured: true; config: OrcaCloudAuthConfig } = {
     configured: true,
     config: {
       apiBaseUrl,
@@ -91,13 +92,20 @@ export function getOrcaCloudAuthConfig(
       connectorTokenEndpoint:
         cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_CONNECTOR_TOKEN_URL) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/connector-token'),
+      // Axiom fork: without a relay of its own, a configured cloud keeps relay traffic at its API.
       relayDirectorUrl:
-        cleanOrigin(effectiveEnv.ORCA_RELAY_URL, allowLoopbackHttp) ??
-        PRODUCTION_RELAY_DIRECTOR_URL,
+        relayUrl && !isUpstreamServiceUrl(relayUrl) ? relayUrl : new URL(apiBaseUrl).origin,
       clientId,
       scope: effectiveEnv.ORCA_CLOUD_AUTH_SCOPE?.trim() || DEFAULT_SCOPE
     }
   }
+  // Covers the authorize page opened in a browser as well as the token endpoints.
+  return Object.values(result.config).some(isUpstreamServiceUrl)
+    ? {
+        configured: false,
+        setupMessage: 'Axiom Agents Cloud sign-in is not configured for this build.'
+      }
+    : result
 }
 
 /** Host-key authentication keeps phone push available without a signed-in account. */

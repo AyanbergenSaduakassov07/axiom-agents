@@ -1,10 +1,11 @@
+> [!IMPORTANT]
+> **Axiom Agents:** Цей переклад узято з оригінального проєкту Orca. Axiom Agents — його форк, готових збірок для завантаження поки немає. [README](../../README.md)
+
 <h1 align="center">
   <a href="https://orca.dev"><img src="../../resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
 </h1>
 
 <p align="center">
-  <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="Зірки на GitHub" /></a>
-  <a href="https://github.com/stablyai/orca/releases"><img src="../assets/readme-downloads.svg" alt="Загальна кількість завантажень усіх випусків" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="Ліцензія: MIT" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Приєднатися до спільноти Orca в Discord" /></a>
   <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Підписатися на Orca в X" /></a>
@@ -20,8 +21,6 @@
 <p align="center">
   Відкритий код. Користуйтеся власними Claude Code чи Codex, локальними чи віддаленими машинами та звичними інструментами. Давайте завдання зі Slack або з телефона. Коли боту потрібна ваша участь, достатньо відкрити його вкладку.
 </p>
-
-<h3 align="center"><a href="https://orca.dev/download"><ins>Завантажити Orca</ins></a> &nbsp;·&nbsp; <a href="https://orca.dev/bots"><ins>Дізнатися про ботів →</ins></a></h3>
 
 <p align="center">
   <img src="../assets/readme-hero.jpg" alt="Настільний застосунок Orca з ботами, чатом агента, дифом і списком змінених файлів; на передньому плані мобільний застосунок Orca з тим самим виправленням у чаті з ботом" width="960" />
@@ -93,7 +92,7 @@
 
 З’єднайте Orca з мобільним застосунком, щоб отримувати сповіщення, коли агент потребує вашої участі, відповідати в чаті й продовжувати роботу на будь-якій зі своїх машин, навіть коли ви не за комп’ютером.
 
-[iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Android APK 0.0.78](https://github.com/stablyai/orca/releases/download/android-v0.0.78/app-release.apk) · [Документація →](https://orca.dev/docs/mobile)
+[Документація →](https://orca.dev/docs/mobile)
 
 </td>
 <td width="50%">
@@ -278,34 +277,7 @@
 
 ## Встановлення
 
-### Настільний застосунок — macOS, Windows, Linux
-
-- **[Завантажити з orca.dev](https://orca.dev/download)**
-- Або завантажте збірку напряму: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [Усі збірки](https://github.com/stablyai/orca/releases/latest)
-
-_Або скористайтеся менеджером пакунків:_
-
-```bash
-# macOS (Homebrew)
-# Завжди вказуйте повну назву: `orca` без префікса — інший пакет від Plotly.
-brew install --cask stablyai/orca/orca
-# Оновлення встановленого пакета
-brew upgrade --cask stablyai/orca/orca
-# Кандидат на випуск (RC): спочатку видаліть стабільний пакет, бо вони конфліктують.
-brew install --cask stablyai/orca/orca@rc
-
-# Arch Linux (AUR) — для збирання з вихідного коду скористайтеся stably-orca-git
-yay -S stably-orca-bin
-```
-
-### Мобільний застосунок — iOS, Android
-
-З’єднайте мобільний застосунок із настільним, щоб стежити за агентами й керувати ними з телефона.
-
-- **iOS:** [Завантажити в App Store](https://apps.apple.com/us/app/orca-ide/id6766130217)
-- **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Завантажити APK 0.0.78](https://github.com/stablyai/orca/releases/download/android-v0.0.78/app-release.apk) · [Посібник зі встановлення](https://orca.dev/docs/android-apk)
-
----
+[Зберіть із вихідного коду: див. README англійською](../../README.md#install).
 
 ## Спільнота й підтримка
 

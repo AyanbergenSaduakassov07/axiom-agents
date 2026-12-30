@@ -1,10 +1,11 @@
+> [!IMPORTANT]
+> **Axiom Agents:** この翻訳は元の Orca プロジェクトのものです。Axiom Agents はそのフォークで、ビルド済みのダウンロードはまだありません. [README](../../README.md)
+
 <h1 align="center">
   <a href="https://orca.dev"><img src="../../resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
 </h1>
 
 <p align="center">
-  <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub スター数" /></a>
-  <a href="https://github.com/stablyai/orca/releases"><img src="../assets/readme-downloads.svg" alt="全リリースの合計ダウンロード数" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="ライセンス: MIT" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Orca の Discord に参加" /></a>
   <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="X で Orca をフォロー" /></a>
@@ -20,8 +21,6 @@
 <p align="center">
   オープンソース。Claude Code や Codex、ローカルやリモートのマシン、使い慣れたツールまで、すべて自分のものを使えます。Slack やスマートフォンから頼めて、あなたが必要になればタブひとつで戻れます。
 </p>
-
-<h3 align="center"><a href="https://orca.dev/download"><ins>Orca をダウンロード</ins></a> &nbsp;·&nbsp; <a href="https://orca.dev/bots"><ins>Bot を見る →</ins></a></h3>
 
 <p align="center">
   <img src="../assets/readme-hero.jpg" alt="Bot、エージェントのチャット、Diff と変更ファイルを表示した Orca デスクトップアプリと、同じ修正についての Bot チャットを手前に表示した Orca モバイルアプリ" width="960" />
@@ -51,7 +50,7 @@ Slack、Linear、GitHub で Bot にバグ修正を頼めば、戻るころには
 
 スマートフォンからエージェントを監視・操作 — エージェントの完了を通知で受け取り、どこからでもフォローアップを送信できます。
 
-[iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Android APK](https://orca.dev/download/android) · [ドキュメント →](https://orca.dev/docs/mobile)
+[ドキュメント →](https://orca.dev/docs/mobile)
 
 </td>
 <td width="50%">
@@ -230,32 +229,7 @@ PR、Issue、プロジェクトボードをアプリ内で閲覧 — 任意の�
 
 ## インストール
 
-### デスクトップ — macOS, Windows, Linux
-
-- **[orca.dev からダウンロード](https://orca.dev/download)**
-- またはビルドを直接入手: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [すべてのビルド](https://github.com/stablyai/orca/releases/latest)
-
-_パッケージマネージャーからもインストールできます:_
-
-```bash
-# macOS (Homebrew)
-# 必ず完全な名前を使ってください。単なる `orca` は無関係な Plotly の cask です。
-brew install --cask stablyai/orca/orca
-# 既存のインストールをアップグレード
-brew upgrade --cask stablyai/orca/orca
-
-# Arch Linux (AUR) — or stably-orca-git to build from source
-yay -S stably-orca-bin
-```
-
-### モバイル Companion — iOS, Android
-
-デスクトップアプリとペアリングして、スマートフォンからエージェントを監視・操作できます。
-
-- **iOS:** [App Store からダウンロード](https://apps.apple.com/us/app/orca-ide/id6766130217)
-- **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [APK をダウンロード](https://orca.dev/download/android)
-
----
+[ソースからビルドしてください。英語版 README を参照してください](../../README.md#install).
 
 ## コミュニティとサポート
 

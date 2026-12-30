@@ -9,6 +9,7 @@ import {
   withDefaultHttpProxyScheme
 } from '../network-proxy'
 import { matchesProxyBypassRules } from '../proxy-bypass-rules'
+import { assertNotUpstreamService } from '../upstream-services'
 import {
   invokeConnectError,
   isValidPort,
@@ -156,6 +157,7 @@ export function createEnvProxiedWebSocket(
   options?: WebSocketClientOptions,
   env: Record<string, string | undefined> = process.env
 ): WebSocket {
+  assertNotUpstreamService(String(url))
   if (options?.agent !== undefined) {
     return new WebSocket(url, options)
   }

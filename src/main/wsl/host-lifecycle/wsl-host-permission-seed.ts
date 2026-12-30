@@ -23,9 +23,10 @@ export type WslHostPermissionSeed = {
 export async function seedWslHostAgentPermission(seed: WslHostPermissionSeed): Promise<boolean> {
   const choice = isAgentPermissionChoice(seed.local.agentPermissionDefault)
     ? seed.local.agentPermissionDefault
-    : 'full-access'
+    : 'ask'
   const overrides = normalizeAgentPermissionOverrides(seed.local.agentPermissionOverrides)
-  if (choice === 'full-access' && Object.keys(overrides).length === 0) {
+  // Ask is the new host's own default.
+  if (choice === 'ask' && Object.keys(overrides).length === 0) {
     return false
   }
   // Older hosts have no conditional write; an unconditional one could undo a choice made meanwhile.

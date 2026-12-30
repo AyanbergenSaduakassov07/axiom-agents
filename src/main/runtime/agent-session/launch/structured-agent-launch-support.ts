@@ -37,6 +37,7 @@ import { nativeChatShellEnvironmentPolicy } from '../../../../shared/native-chat
 import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
 import { structuredChatUnavailableOnPlatform } from '../../../../shared/agent-session/capabilities/structured-chat-platform-support'
 import type { AgentCliInstallationProblem } from '../../../../shared/agent-launch/catalog/agent-cli-installation-problem'
+import { piChatHasFullAccess } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import { agentSessionInstallCommand } from '../../../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 
@@ -48,7 +49,9 @@ export type LaunchEnvironmentSettings = Pick<
   | 'httpProxyUrl'
   | 'httpProxyBypassRules'
 > &
-  Partial<Pick<GlobalSettings, 'agentCmdOverrides' | 'antigravityChatAuth'>> &
+  Partial<
+    Pick<GlobalSettings, 'agentCmdOverrides' | 'antigravityChatAuth' | 'nativeChatPermissionMode'>
+  > &
   AgentLaunchProfileSettings
 
 /** What the check reads from the runtime asking it. */
@@ -143,6 +146,11 @@ export async function structuredChatLacksApiKey(
   return !(await claudeSdkApiKeyAuthenticates(env))
 }
 
+/** Pi asks no approvals: without the user's Full access, only its terminal runs. */
+export function structuredChatLacksFullAccess(agent: string, host: LaunchSettingsHost): boolean {
+  return agent === 'pi' && !piChatHasFullAccess(host.requireStore().getSettings())
+}
+
 /** Admission's answer in the workspace `cwd` names: only a too-old or unstartable binary, a workspace
  *  `cwd` the probe cannot enter, or, where Orca installs no release, a host program that cannot serve
  *  the chat keeps the terminal. A too-old release names itself, so a refusal can say which version
@@ -160,7 +168,10 @@ export async function structuredAgentLaunchAdmission(
   workspaceAccessDenied?: true
   installedVersion?: string
 }> {
-  if (await structuredChatLacksApiKey(agent, host)) {
+  if (
+    structuredChatLacksFullAccess(agent, host) ||
+    (await structuredChatLacksApiKey(agent, host))
+  ) {
     return { supported: false }
   }
   if (structuredAgentRuntimeMetadata(agent)?.chatProgram?.onlyHostAlternative?.()) {

@@ -267,9 +267,14 @@ export async function quitAfterRendererStoppedAllSessions(
 
 export function runUserInitiatedUpdateCheck(options?: UpdateCheckOptions): void {
   void import('../../updater/lifecycle/main-window-updater')
-    .then(({ ensureAutoUpdaterConfigured }) => ensureAutoUpdaterConfigured())
-    .then(() => loadUpdaterService())
-    .then((updaterService) => updaterService.checkForUpdatesFromMenu(options))
+    .then(async (updater) => {
+      if (!updater.AUTO_UPDATE_ENABLED && !options?.localBuild) {
+        updater.reportNoUpdate(mainWindow()?.webContents)
+        return
+      }
+      await updater.ensureAutoUpdaterConfigured()
+      ;(await loadUpdaterService()).checkForUpdatesFromMenu(options)
+    })
     .catch((error: unknown) => {
       console.warn('[updater] menu update check failed:', error)
     })

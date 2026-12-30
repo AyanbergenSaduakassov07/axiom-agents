@@ -32,14 +32,7 @@ export type Proposal = {
   checks: AutoCheck | null
 }
 export type Finding = { rule: string; status: string; element: string | null; message: string }
-export type AutoCheck = {
-  status: string
-  reason?: string
-  note: string
-  new_total?: number
-  new?: Finding[]
-  counts?: Record<string, number>
-}
+export type AutoCheck = { status: string; reason?: string; note: string; new_total?: number; new?: Finding[]; counts?: Record<string, number> }
 export type Project = {
   id: string
   name: string
@@ -63,9 +56,9 @@ export async function request(path: string, body?: unknown): Promise<Response> {
     method: body === undefined ? 'GET' : 'POST',
     headers: {
       'x-axiom-token': sessionStorage.getItem('axiom-token') ?? '',
-      'content-type': body instanceof Blob ? 'application/octet-stream' : 'application/json'
+      'content-type': body instanceof Blob ? 'application/octet-stream' : 'application/json',
     },
-    body: body === undefined ? undefined : body instanceof Blob ? body : JSON.stringify(body)
+    body: body === undefined ? undefined : body instanceof Blob ? body : JSON.stringify(body),
   })
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}))
@@ -74,4 +67,4 @@ export async function request(path: string, body?: unknown): Promise<Response> {
   return response
 }
 
-export const get = async <T>(path: string): Promise<T> => (await request(path)).json()
+export const get = async <T,>(path: string): Promise<T> => (await request(path)).json()

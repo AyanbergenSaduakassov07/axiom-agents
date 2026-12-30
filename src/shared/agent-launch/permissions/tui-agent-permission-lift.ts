@@ -99,10 +99,12 @@ type AgentPermissionProfile = Required<
   >
 >
 
-/** Migrate exact Orca permission recipes once, preserving unrelated text on own; absent flags also mean own because those launches passed none. */
+/** Migrate exact Orca permission recipes once, preserving unrelated text on own; a saved entry
+ *  without a flag means own, and an agent with no saved entry gets `unsaved`. */
 export function migrateAgentPermissionChoice(
   settings: Partial<AgentPermissionProfile>,
-  platform: NodeJS.Platform | null | undefined = agentPermissionHostPlatform()
+  platform: NodeJS.Platform | null | undefined = agentPermissionHostPlatform(),
+  unsaved: AgentPermissionChoice = 'own'
 ): AgentPermissionProfile {
   const args = { ...settings.agentDefaultArgs }
   const env = { ...settings.agentDefaultEnv }
@@ -148,7 +150,10 @@ export function migrateAgentPermissionChoice(
     if (fromEnv?.choice && env[agent]) {
       env[agent] = fromEnv.env
     }
-    const choice = result.choices.permissionMode ?? fromEnv?.choice ?? 'own'
+    const saved =
+      settings.agentDefaultArgs?.[agent] !== undefined ||
+      settings.agentDefaultEnv?.[agent] !== undefined
+    const choice = result.choices.permissionMode ?? fromEnv?.choice ?? (saved ? 'own' : unsaved)
     choices.set(agent, choice)
     counts.set(choice, (counts.get(choice) ?? 0) + 1)
   }

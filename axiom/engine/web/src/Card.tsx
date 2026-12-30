@@ -1,13 +1,5 @@
 import { useState } from 'react'
-import {
-  get,
-  request,
-  type AutoCheck,
-  type Element,
-  type Finding,
-  type Model,
-  type Proposal
-} from './api'
+import { get, request, type AutoCheck, type Element, type Finding, type Model, type Proposal } from './api'
 import { labels, readable } from './label'
 
 type CheckResult = {
@@ -56,12 +48,7 @@ function Automatic({ checks }: { checks: AutoCheck }) {
 
 function Checks({ proposalId }: { proposalId: string }) {
   const [use, setUse] = useState('residential')
-  const [state, setState] = useState<{
-    id: string
-    busy?: boolean
-    result?: CheckResult
-    error?: string
-  }>({ id: proposalId })
+  const [state, setState] = useState<{ id: string; busy?: boolean; result?: CheckResult; error?: string }>({ id: proposalId })
   const current = state.id === proposalId ? state : { id: proposalId }
   const start = () => {
     setState({ id: proposalId, busy: true })
@@ -74,19 +61,8 @@ function Checks({ proposalId }: { proposalId: string }) {
     <div className="checks">
       <label>
         Building use{' '}
-        <select
-          value={use}
-          onChange={(e) => (setUse(e.target.value), setState({ id: proposalId }))}
-        >
-          {[
-            'residential',
-            'school',
-            'preschool',
-            'healthcare',
-            'public',
-            'administrative',
-            'multifunctional'
-          ].map((u) => (
+        <select value={use} onChange={(e) => (setUse(e.target.value), setState({ id: proposalId }))}>
+          {['residential', 'school', 'preschool', 'healthcare', 'public', 'administrative', 'multifunctional'].map((u) => (
             <option key={u}>{u}</option>
           ))}
         </select>
@@ -127,17 +103,7 @@ function changes(before: Element, after: Element, names: Names) {
     .join('; ')
 }
 
-export default function Card({
-  proposal,
-  before,
-  head,
-  run
-}: {
-  proposal: Proposal
-  before: Model
-  head: number
-  run: (a: () => Promise<unknown>) => void
-}) {
+export default function Card({ proposal, before, head, run }: { proposal: Proposal; before: Model; head: number; run: (a: () => Promise<unknown>) => void }) {
   const stale = proposal.base !== head
   const names = labels({ ...before.elements, ...proposal.result.elements })
   const reject = () => run(() => request(`/proposals/${proposal.id}/reject`, {}))
@@ -148,15 +114,11 @@ export default function Card({
         <h2>Proposal: out of date, not applied</h2>
         {proposal.note && <p>{proposal.note}</p>}
         <p>
-          The model changed after this was proposed ({proposal.diff.added.length} added,{' '}
-          {proposal.diff.changed.length} changed, {proposal.diff.removed.length} removed). Rebase
-          makes a new proposal to review, if the change still does exactly the same.
+          The model changed after this was proposed ({proposal.diff.added.length} added, {proposal.diff.changed.length} changed,{' '}
+          {proposal.diff.removed.length} removed). Rebase makes a new proposal to review, if the change still does exactly the same.
         </p>
         <div className="actions">
-          <button
-            className="primary"
-            onClick={() => run(() => request(`/proposals/${proposal.id}/rebase`, {}))}
-          >
+          <button className="primary" onClick={() => run(() => request(`/proposals/${proposal.id}/rebase`, {}))}>
             Rebase
           </button>
           <button onClick={reject}>Dismiss</button>
@@ -179,27 +141,19 @@ export default function Card({
                 return (
                   <li key={id} className={kind}>
                     <strong title={`id ${id}`}>{names[id]}</strong>{' '}
-                    {kind === 'changed'
-                      ? changes(before.elements[id], el, names)
-                      : describe(el, names)}
+                    {kind === 'changed' ? changes(before.elements[id], el, names) : describe(el, names)}
                   </li>
                 )
               })}
             </ul>
           </details>
-        ) : null
+        ) : null,
       )}
       {proposal.checks && <Automatic checks={proposal.checks} />}
       <Checks proposalId={proposal.id} />
       <div className="actions">
         {stale && <p role="alert">Out of date: the model changed.</p>}
-        <button
-          className="primary"
-          disabled={stale}
-          onClick={() =>
-            run(() => request(`/proposals/${proposal.id}/approve`, { digest: proposal.digest }))
-          }
-        >
+        <button className="primary" disabled={stale} onClick={() => run(() => request(`/proposals/${proposal.id}/approve`, { digest: proposal.digest }))}>
           Approve
         </button>
         <button onClick={reject}>Reject</button>

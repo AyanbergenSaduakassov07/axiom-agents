@@ -6,6 +6,7 @@ import {
   type NetworkProxySettings
 } from '../../shared/network/network-proxy'
 import { matchesProxyBypassRules } from '../../shared/network/proxy-bypass-rules'
+import { assertNotUpstreamService } from '../../shared/network/upstream-services'
 import { fetchWithNodeEnvProxy } from './node-env-proxy-fetch'
 import { directFetchWithOsTrust } from './node-system-ca'
 
@@ -86,10 +87,21 @@ const nodeHttpClient: MainHttpClient = {
   proxySession: () => null
 }
 
-let current: MainHttpClient = nodeHttpClient
+// Axiom fork: the app's own requests never reach upstream; user-driven link previews use other methods.
+function refusingUpstream(client: MainHttpClient): MainHttpClient {
+  return {
+    ...client,
+    fetch: async (...args) => {
+      assertNotUpstreamService(args[0])
+      return client.fetch(...args)
+    }
+  }
+}
+
+let current: MainHttpClient = refusingUpstream(nodeHttpClient)
 
 export function setMainHttpClient(client: MainHttpClient | null): void {
-  current = client ?? nodeHttpClient
+  current = refusingUpstream(client ?? nodeHttpClient)
 }
 
 export function getMainHttpClient(): MainHttpClient {

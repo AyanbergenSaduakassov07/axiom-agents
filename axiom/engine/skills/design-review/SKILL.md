@@ -6,7 +6,6 @@ description: Procedure for structured multi-discipline design review of a brief,
 # Multi-Discipline Design Review Procedure
 
 ## Scope
-
 - Guides structured, read-only multi-discipline review of a project brief, design basis, option comparison, or merged draft before it proceeds to the next gate or human approval.
 - Evaluates completeness against the brief and design basis, clarity between facts and assumptions, cross-discipline clashes and interface gaps, integrity of norm/IDS check citations and `UNKNOWN` statuses, and reviewer independence.
 - **Independence Rule (Hard Requirement):** When acting as the final reviewer for a package or merged draft, **never review your own work**. If this agent instance authored, drafted, coordinated as `lead`, or merged any operation under review, stop immediately and escalate for a different agent instance.
@@ -16,9 +15,7 @@ description: Procedure for structured multi-discipline design review of a brief,
 - Never copy or ship Autodesk content, GPL/AGPL tools, secrets, personal data, or emails in review records.
 
 ## Tools that exist
-
 Defined in `server/app/mcp_server.py`. None approves or applies.
-
 - `list_projects()`; `model_query(project_id)` returns `head` and the elements.
 - `propose_change(project_id, base, operations, note)` returns `proposal_id`, `state`, `diff`.
 - `draft_start(project_id, base)`, `draft_stage(draft_id, operations)`, `draft_submit(draft_id, note)`: a draft is private to the agent run that started it and is lost when its MCP server stops. `draft_submit` returns `proposal_id`, `state`, `diff`, `base`, `digest`.
@@ -28,7 +25,6 @@ Defined in `server/app/mcp_server.py`. None approves or applies.
 **Planned (not built):** storey/zone/element claims, merging drafts, clash checks, IDS checks, `norm_search`, export and schedule tools, Revit/AutoCAD connection, per-operation author lists, and any tool returning risk. Never say these ran or exist; report `UNKNOWN` or ask the human. Another agent cannot open your draft, and `model_query` shows only the applied model, so only the drafting run can inspect a pending proposal's geometry; others report `UNKNOWN`.
 
 ## Inputs
-
 - Review target and stage: project brief, written design basis, design options, or merged draft / proposal package.
 - Server-recorded metadata, from `proposal_status` (`author`, `base`, `digest`, `state`; no risk or per-operation authors).
 - Original user brief, decision log, and assumptions register.
@@ -37,7 +33,6 @@ Defined in `server/app/mcp_server.py`. None approves or applies.
 - Project norm pack register indicating document edition, status, and verification state.
 
 ## Procedure
-
 1. **Verify independence and review boundary.** Confirm the review stage (brief, design basis, options, or merged draft). When performing final review on a merged draft or proposal package, compare this reviewer's identity against all server-recorded authors and the merge/lead agent. Stop and report a conflict of interest if any overlap exists.
 2. **Verify revision and digest binding (for drafts/proposals).** Confirm the package references the current base revision and carries a valid content digest. Flag stale revisions, altered digests, or missing server metadata as blockers.
 3. **Review against the brief and design basis.** Check that every stated objective, constraint, deliverable, and human-selected option is addressed. Flag scope drift, omitted requirements, or decisions made without a recorded human choice.
@@ -54,10 +49,9 @@ Defined in `server/app/mcp_server.py`. None approves or applies.
    - `blocker` (independence breach, stale revision, altered digest, fabricated `pass`, safety invariant violation, or missing critical evidence),
    - `major` (material mismatch with brief/design basis, unresolved cross-discipline clash, unlabeled assumption affecting design, or missing required check),
    - `minor` (documentation gap, naming inconsistency, or clarity improvement).
-     Assign each finding an owning role and concrete required action for human decision.
+   Assign each finding an owning role and concrete required action for human decision.
 
 ## When to Stop and Ask
-
 - **Conflict of interest:** This agent instance authored, led, or merged any part of the package during a final review.
 - Base revision ID, content digest, or server-recorded author list is missing or unverifiable for a proposal review.
 - Raw check outputs are absent, yet the package asserts `pass` or compliance results.
@@ -65,7 +59,6 @@ Defined in `server/app/mcp_server.py`. None approves or applies.
 - The reviewer is asked to modify the model directly, execute arbitrary code, approve a proposal, or apply changes.
 
 ## Hand-off
-
 - **To `lead` and the human decision-maker:** Structured design review report containing:
   - Review scope, target artifact, base revision ID, and digest (when applicable).
   - Independence confirmation (explicitly stating reviewer identity vs package authors when acting as final reviewer).

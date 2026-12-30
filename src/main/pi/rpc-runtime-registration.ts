@@ -27,6 +27,7 @@ function createPiRpcAdapter(context: StructuredAgentAdapterContext): StructuredA
         structuredAgentLaunchSources(context),
         piRpcLaunchPart({
           logger: deps.logger,
+          resolveFullAccess: deps.resolvePiFullAccess,
           dataDirectory: deps.stateDirectory,
           extensionPolicy: deps.piExtensionPolicy
         })

@@ -1,10 +1,11 @@
+> [!IMPORTANT]
+> **Axiom Agents:** Esta tradução vem do projeto original Orca. Axiom Agents é um fork e ainda não tem downloads pré-compilados. [README](../../README.md)
+
 <h1 align="center">
   <a href="https://orca.dev"><img src="../../resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
 </h1>
 
 <p align="center">
-  <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="Estrelas no GitHub" /></a>
-  <a href="https://github.com/stablyai/orca/releases"><img src="../assets/readme-downloads.svg" alt="Total de downloads em todas as versões" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="Licença: MIT" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Entre no Discord do Orca" /></a>
   <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Siga o Orca no X" /></a>
@@ -20,8 +21,6 @@
 <p align="center">
   Código aberto. Traga tudo seu: seu Claude Code ou Codex, suas máquinas locais ou remotas, suas ferramentas. Peça pelo Slack ou pelo celular. Quando ele precisar de você, está a uma aba de distância.
 </p>
-
-<h3 align="center"><a href="https://orca.dev/download"><ins>Baixar o Orca</ins></a> &nbsp;·&nbsp; <a href="https://orca.dev/bots"><ins>Conhecer os bots →</ins></a></h3>
 
 <p align="center">
   <img src="../assets/readme-hero.jpg" alt="App desktop do Orca com bots, o chat de um agente, um diff e seus arquivos alterados, e à frente o app móvel do Orca com a mesma correção no chat de um bot" width="960" />
@@ -51,7 +50,7 @@ Peça a um bot no Slack, no Linear ou no GitHub para corrigir um bug e volte par
 
 Monitore e conduza seus agentes pelo celular — receba uma notificação quando um agente terminar e envie instruções de acompanhamento de qualquer lugar.
 
-[App Store para iOS](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [APK Android](https://orca.dev/download/android) · [Docs →](https://orca.dev/docs/mobile)
+[Docs →](https://orca.dev/docs/mobile)
 
 </td>
 <td width="50%">
@@ -232,32 +231,7 @@ Funciona com **qualquer agente CLI** — se roda em um terminal, roda no Orca.
 
 ## Instalação
 
-### Desktop — macOS, Windows, Linux
-
-- **[Baixe em orca.dev](https://orca.dev/download)**
-- Ou baixe um build diretamente: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [Todos os builds](https://github.com/stablyai/orca/releases/latest)
-
-_Ou por um gerenciador de pacotes:_
-
-```bash
-# macOS (Homebrew)
-# Use sempre o nome completo; `orca` sozinho é um cask do Plotly sem relação.
-brew install --cask stablyai/orca/orca
-# Atualizar uma instalação existente
-brew upgrade --cask stablyai/orca/orca
-
-# Arch Linux (AUR) — ou stably-orca-git para compilar a partir do código-fonte
-yay -S stably-orca-bin
-```
-
-### Companion móvel — iOS, Android
-
-Conecte ao app desktop para monitorar e conduzir seus agentes pelo celular.
-
-- **iOS:** [Baixar na App Store](https://apps.apple.com/us/app/orca-ide/id6766130217)
-- **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Baixar APK](https://orca.dev/download/android)
-
----
+[Compile a partir do código-fonte: veja o README em inglês](../../README.md#install).
 
 ## Comunidade e suporte
 

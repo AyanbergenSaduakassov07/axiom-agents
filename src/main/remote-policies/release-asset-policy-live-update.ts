@@ -6,6 +6,7 @@ import {
 } from '#shared/file-content/node-bounded-file-reader'
 import { getVersionChannel, MAIN_RELEASE_REPO } from '#shared/updater/release-channel'
 import { errorMessage } from '#shared/errors/error-message'
+import { isUpstreamServiceUrl } from '#shared/network/upstream-services'
 import { writePluginFileAtomically } from '../plugins/installation/plugin-atomic-file-write'
 import { isFileMissing } from '#shared/errors/errno-code'
 
@@ -59,6 +60,17 @@ export function releaseAssetPolicyDownloadUrl<P extends { revision: number }>(
   return `https://github.com/${MAIN_RELEASE_REPO}/releases/download/${tag}/${spec.assetName}`
 }
 
+// Axiom fork: an upstream-published policy is neither downloaded nor applied from an old cache.
+function usableReleaseAssetPolicyChannel<P extends { revision: number }>(
+  spec: ReleaseAssetPolicySpec<P>,
+  appVersion: string
+): ReleaseAssetPolicyChannel | null {
+  const channel = releaseAssetPolicyChannelForAppVersion(appVersion)
+  return channel && !isUpstreamServiceUrl(releaseAssetPolicyDownloadUrl(spec, channel))
+    ? channel
+    : null
+}
+
 // Shared userData must not apply a prerelease-only switch to stable builds.
 export function releaseAssetPolicyCacheFileName<P extends { revision: number }>(
   spec: ReleaseAssetPolicySpec<P>,
@@ -77,7 +89,7 @@ export function readCachedReleaseAssetPolicy<P extends { revision: number }>(
   userDataPath: string,
   appVersion: string
 ): P | null {
-  const channel = releaseAssetPolicyChannelForAppVersion(appVersion)
+  const channel = usableReleaseAssetPolicyChannel(spec, appVersion)
   if (!channel) {
     return null
   }
@@ -107,7 +119,7 @@ export async function readCachedReleaseAssetPolicyAsync<P extends { revision: nu
   userDataPath: string,
   appVersion: string
 ): Promise<P | null> {
-  const channel = releaseAssetPolicyChannelForAppVersion(appVersion)
+  const channel = usableReleaseAssetPolicyChannel(spec, appVersion)
   if (!channel) {
     return null
   }
@@ -169,7 +181,7 @@ export class ReleaseAssetPolicyLiveUpdater<P extends { revision: number }> {
     if (!this.deps.isPackaged) {
       return
     }
-    this.channel = releaseAssetPolicyChannelForAppVersion(this.deps.appVersion)
+    this.channel = usableReleaseAssetPolicyChannel(this.spec, this.deps.appVersion)
     if (!this.channel) {
       return
     }

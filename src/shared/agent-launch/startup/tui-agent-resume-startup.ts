@@ -34,7 +34,10 @@ import { buildAiVaultResumeShellCommand } from '../../ai-vault/resume/ai-vault-r
 import { normalizeRuntimePathForComparison } from '../../file-access/cross-platform-path'
 import { parseWslUncPath } from '../../file-access/wsl-paths'
 import { readLaunchPermissionChoice } from '../permissions/tui-agent-permission-choice'
-import { dropRecordedAgentPermissionArgs } from '../permissions/tui-agent-permission-lift'
+import {
+  dropRecordedAgentPermissionArgs,
+  liftAgentPermissionArgs
+} from '../permissions/tui-agent-permission-lift'
 import { claudeResumeFolderPrefix, type ClaudeResumeFolder } from './claude-resume-folder'
 import {
   agentSessionRecordedOnAnotherOs,
@@ -115,9 +118,13 @@ export function buildAgentResumeStartupPlan(requested: {
   // A recorded Auto flag would suppress an explicit Ask on both resume and fork.
   const explicitlyAsks =
     overridesSession && readLaunchPermissionChoice(args.sessionOptions) === 'ask'
-  // Only ungoverned resumes can defer to the thread, which may have saved full access.
+  // Only a recorded Full access defers to the thread: it may have saved more than Ask or Auto.
   const recorded =
-    args.agent === 'codex' && (explicitlyAsks || (!args.fork && !isAgentFullAccessBlocked()))
+    args.agent === 'codex' &&
+    (explicitlyAsks ||
+      (!args.fork &&
+        !isAgentFullAccessBlocked() &&
+        liftAgentPermissionArgs(args.agent, args.agentArgs).choice === 'full-access'))
       ? dropRecordedAgentPermissionArgs(args.agent, args, shell)
       : args
   const resolvedAgentCommand = recorded.agentCommand?.trim()

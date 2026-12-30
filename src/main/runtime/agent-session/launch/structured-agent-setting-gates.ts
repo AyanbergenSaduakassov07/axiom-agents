@@ -2,6 +2,7 @@ import { readAgentHookAdmissionPhase } from '../../../../shared/agent-hook-liste
 import { isAgentStatusHooksEnabledForAgent } from '../../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import { pendingAgentHookBirthProof } from '../../../agent-hooks/installation/agent-hook-birth-proof'
 import { preModeChatGetsFullAccess } from '#shared/agent-launch/permissions/pre-mode-chat-full-access'
+import { piChatHasFullAccess } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { StructuredAgentSessionRuntimeDeps } from '../installation/structured-agent-session-runtime-contract'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
@@ -25,6 +26,7 @@ export function structuredAgentSettingGates(
 ): Pick<
   StructuredAgentSessionRuntimeDeps,
   | 'resolveAgentFullAccess'
+  | 'resolvePiFullAccess'
   | 'nativeChatClaudeArtifactTool'
   | 'nativeChatBackgroundCompaction'
   | 'piExtensionPolicy'
@@ -35,6 +37,7 @@ export function structuredAgentSettingGates(
   return {
     resolveAgentFullAccess: (agent) =>
       isTuiAgent(agent) && preModeChatGetsFullAccess(agent, getSettings(), process.platform),
+    resolvePiFullAccess: () => piChatHasFullAccess(getSettings()),
     nativeChatClaudeArtifactTool: () => getSettings().nativeChatClaudeArtifactTool === true,
     nativeChatBackgroundCompaction: () => getSettings().nativeChatBackgroundCompaction === true,
     piExtensionPolicy: () => {

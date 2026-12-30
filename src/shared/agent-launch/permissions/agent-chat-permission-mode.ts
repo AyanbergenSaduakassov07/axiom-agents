@@ -1,4 +1,5 @@
 import type { GlobalSettings } from '../../settings/global-settings-types'
+import { isAgentFullAccessBlocked } from './agent-full-access-policy'
 import {
   hasTypedAgentPermission,
   resolveAgentPermission,
@@ -92,6 +93,14 @@ function resolveConfiguredPermission(
   const fellBackFrom =
     isAgentChatPermissionMode(configured) && choice !== configured ? configured : null
   return { choice, fellBackFrom }
+}
+
+/** Pi asks no approvals, so its chat starts only on a Full access the user chose, never by default. */
+export function piChatHasFullAccess(settings: NewChatPermissionSettings): boolean {
+  const choice = hasTypedAgentPermission(settings)
+    ? resolveAgentPermission('pi', settings).choice
+    : settings.nativeChatPermissionMode
+  return choice === 'full-access' && !isAgentFullAccessBlocked()
 }
 
 /** New chats use the same permission as the agent's terminals. */

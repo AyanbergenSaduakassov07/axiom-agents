@@ -19,10 +19,6 @@ import {
   normalizeTuiAgentArgsRecord,
   normalizeTuiAgentEnvRecord
 } from '../../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
-import {
-  YOLO_TUI_AGENT_ARGS,
-  YOLO_TUI_AGENT_ENV
-} from '../../../../../shared/agent-launch/permissions/tui-agent-permissions'
 import { hasTypedAgentPermission } from '../../../../../shared/agent-launch/permissions/tui-agent-permission-choice'
 import { migrateAgentPermissionChoice } from '../../../../../shared/agent-launch/permissions/tui-agent-permission-lift'
 import { normalizeOsc52ClipboardDefaultOn } from '../../../../../shared/terminal/clipboard/osc52-clipboard-settings'
@@ -97,18 +93,19 @@ function carryChatUiChoices(stored: Partial<GlobalSettings> & RetiredWebSettings
   )
 }
 
-/** Move legacy browser-saved permission flags so stored defaults cannot duplicate them; missing keys used the shipped default. */
+/** Move legacy browser-saved permission flags so stored defaults cannot duplicate them; missing keys ask. */
 function migrateBrowserSavedAgentPermission(stored: Partial<GlobalSettings>) {
   if (hasTypedAgentPermission(stored) || (!stored.agentDefaultArgs && !stored.agentDefaultEnv)) {
     return {}
   }
   const { agentLaunchChoices: _browserChoices, ...permission } = migrateAgentPermissionChoice(
     {
-      agentDefaultArgs: { ...YOLO_TUI_AGENT_ARGS, ...stored.agentDefaultArgs },
-      agentDefaultEnv: { ...YOLO_TUI_AGENT_ENV, ...stored.agentDefaultEnv },
+      agentDefaultArgs: stored.agentDefaultArgs,
+      agentDefaultEnv: stored.agentDefaultEnv,
       agentLaunchChoices: {}
     },
-    null
+    null,
+    'ask'
   )
   return permission
 }

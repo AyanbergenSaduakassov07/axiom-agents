@@ -1,4 +1,6 @@
-# Orca Development Environment
+# Axiom Agents Development Environment
+
+Axiom Agents is a fork of Orca. Commands, paths, and environment variables below still use the `orca` name.
 
 Setup details beyond [`CONTRIBUTING.md`](../.github/CONTRIBUTING.md).
 

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { createMobileRelayClientPlatform } from '../transport/encryption/mobile-relay-client-platform'
 import {
   RelayDirectorMoveNotNewerError,
   resolvePairingInviteThroughDirector
@@ -18,8 +19,8 @@ class FakeSocket {
 
 const relay = {
   v: 1 as const,
-  directorUrl: 'https://relay.onorca.dev',
-  cellUrl: 'https://relay-c1.onorca.dev',
+  directorUrl: 'https://relay.example.com',
+  cellUrl: 'https://relay-c1.example.com',
   assignmentEpoch: 7,
   relayHostId: 'AbCdEf0123_-xyZ9',
   inviteToken: 'abcdefghijklmnopqrstuvwxyzABCDEFGH012345678',
@@ -27,7 +28,34 @@ const relay = {
   e2eeFraming: 2 as const
 }
 
+vi.mock('../transport/encryption/e2ee-v2-host-latch', () => ({ latchHostToE2EEV2: vi.fn() }))
+
 describe('pairing invite director resolution', () => {
+  it('never opens a socket to an upstream relay cell', () => {
+    const createSocket = vi.fn()
+    expect(() =>
+      createMobileRelayClientPlatform(createSocket).createSocket(
+        'wss://relay-c1.onorca.dev/v1/connect/x',
+        { onOpen: vi.fn(), onMessage: vi.fn(), onError: vi.fn(), onClose: vi.fn() }
+      )
+    ).toThrow('Upstream services are turned off')
+    expect(createSocket).not.toHaveBeenCalled()
+  })
+
+  it('never dials an upstream director', async () => {
+    let dialed = false
+    await expect(
+      resolvePairingInviteThroughDirector({
+        relay: { ...relay, directorUrl: 'https://relay.onorca.dev' },
+        createSocket: () => {
+          dialed = true
+          return new FakeSocket() as unknown as WebSocket
+        }
+      })
+    ).rejects.toThrow('Upstream services are turned off')
+    expect(dialed).toBe(false)
+  })
+
   it('authenticates only to the configured director and accepts a strictly newer move', async () => {
     const socket = new FakeSocket()
     let url = ''
@@ -39,7 +67,7 @@ describe('pairing invite director resolution', () => {
       }
     })
     socket.onopen?.()
-    expect(url).toBe('wss://relay.onorca.dev/v1/connect/AbCdEf0123_-xyZ9')
+    expect(url).toBe('wss://relay.example.com/v1/connect/AbCdEf0123_-xyZ9')
     expect(JSON.parse(socket.sent[0]!)).toEqual({
       type: 'relay-auth',
       v: 1,
@@ -50,13 +78,13 @@ describe('pairing invite director resolution', () => {
       data: JSON.stringify({
         type: 'relay-moved',
         v: 1,
-        cellUrl: 'https://relay-c2.onorca.dev',
+        cellUrl: 'https://relay-c2.example.com',
         assignmentEpoch: 8
       })
     })
 
     await expect(resolving).resolves.toMatchObject({
-      cellUrl: 'https://relay-c2.onorca.dev',
+      cellUrl: 'https://relay-c2.example.com',
       assignmentEpoch: 8
     })
   })
@@ -71,7 +99,7 @@ describe('pairing invite director resolution', () => {
       data: JSON.stringify({
         type: 'relay-moved',
         v: 1,
-        cellUrl: 'https://relay-c2.onorca.dev',
+        cellUrl: 'https://relay-c2.example.com',
         assignmentEpoch: 8,
         targetFromCell: true
       })

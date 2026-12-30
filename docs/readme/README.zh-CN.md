@@ -1,10 +1,11 @@
+> [!IMPORTANT]
+> **Axiom Agents:** 本译文来自上游 Orca 项目。Axiom Agents 是它的一个分支（fork），目前还没有预编译的下载包. [README](../../README.md)
+
 <h1 align="center">
   <a href="https://orca.dev"><img src="../../resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
 </h1>
 
 <p align="center">
-  <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub Star 数" /></a>
-  <a href="https://github.com/stablyai/orca/releases"><img src="../assets/readme-downloads.svg" alt="所有版本的总下载量" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="许可证: MIT" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="加入 Orca Discord" /></a>
   <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="在 X 上关注 Orca" /></a>
@@ -20,8 +21,6 @@
 <p align="center">
   开源。一切都用你自己的：你的 Claude Code 或 Codex、你的本地或远程机器、你的工具。从 Slack 或手机发起请求。需要你时，只隔一个标签页。
 </p>
-
-<h3 align="center"><a href="https://orca.dev/download"><ins>下载 Orca</ins></a> &nbsp;·&nbsp; <a href="https://orca.dev/bots"><ins>探索 Bot →</ins></a></h3>
 
 <p align="center">
   <img src="../assets/readme-hero.jpg" alt="Orca 桌面应用，显示 Bot、智能体对话、diff 和已更改的文件；前方是 Orca 移动应用，在 Bot 对话中显示同一个修复" width="960" />
@@ -51,7 +50,7 @@
 
 用手机监控并指挥你的智能体 — 智能体完成时收到通知，随时随地发送后续指令。
 
-[iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Android APK](https://orca.dev/download/android) · [文档 →](https://orca.dev/docs/mobile)
+[文档 →](https://orca.dev/docs/mobile)
 
 </td>
 <td width="50%">
@@ -230,32 +229,7 @@ VS Code 的编辑器，处处自动保存 — 把文件或图片直接拖入智�
 
 ## 安装
 
-### 桌面端 — macOS、Windows、Linux
-
-- **[从 orca.dev 下载](https://orca.dev/download)**
-- 或直接获取安装包：[macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [全部构建](https://github.com/stablyai/orca/releases/latest)
-
-_也可以通过包管理器安装：_
-
-```bash
-# macOS (Homebrew)
-# 请始终使用完整名称；单独的 `orca` 是无关的 Plotly cask。
-brew install --cask stablyai/orca/orca
-# 升级已有安装
-brew upgrade --cask stablyai/orca/orca
-
-# Arch Linux (AUR) — or stably-orca-git to build from source
-yay -S stably-orca-bin
-```
-
-### 移动 Companion 应用 — iOS、Android
-
-与桌面应用配对，用手机监控并指挥你的智能体。
-
-- **iOS:** [从 App Store 下载](https://apps.apple.com/us/app/orca-ide/id6766130217)
-- **Android:** [下载 APK](https://orca.dev/download/android)
-
----
+[请从源代码构建：参见英文版 README](../../README.md#install).
 
 ## 社区与支持
 

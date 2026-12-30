@@ -3,6 +3,7 @@ import { acquire, release } from '../../execution/github-operation-slots'
 import { runAsDefaultWslCliUserAct } from '../../../git/command-runner/hosted-cli/default-wsl-cli-fallback'
 import { noteRateLimitSpend, rateLimitGuard } from '../../api/rate-limit'
 import { errorMessage } from '#shared/errors/error-message'
+import { isUpstreamServiceUrl } from '#shared/network/upstream-services'
 export const ORCA_REPO = 'stablyai/orca'
 
 // Bound optional star prompts more tightly than user work; failures can fall back to the browser.
@@ -16,6 +17,10 @@ let starCheckGeneration = 0
 
 /** null means the star state could not be determined. */
 export function checkOrcaStarred(): Promise<boolean | null> {
+  // Axiom fork: no background query about upstream under the user's GitHub account.
+  if (isUpstreamServiceUrl(`https://github.com/${ORCA_REPO}`)) {
+    return Promise.resolve(null)
+  }
   if (cachedStarCheck && cachedStarCheck.expiresAt > Date.now()) {
     return Promise.resolve(cachedStarCheck.value)
   }

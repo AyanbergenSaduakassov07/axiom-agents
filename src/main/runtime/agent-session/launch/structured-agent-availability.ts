@@ -14,6 +14,7 @@ import {
   resolveHostStructuredAgentLaunchEnvironment,
   structuredAgentHostAlternativeReady,
   structuredChatLacksApiKey,
+  structuredChatLacksFullAccess,
   type LaunchEnvironmentSettings
 } from './structured-agent-launch-support'
 import {
@@ -72,6 +73,9 @@ async function observeHostAgent(
       ? 'windows'
       : 'agent'
     return { agent, state: 'refused', reason }
+  }
+  if (structuredChatLacksFullAccess(agent, host)) {
+    return { agent, state: 'refused', reason: 'agent' }
   }
   if (await structuredChatLacksApiKey(agent, host).catch(() => true)) {
     return { agent, state: 'refused', reason: 'api-key-required' }

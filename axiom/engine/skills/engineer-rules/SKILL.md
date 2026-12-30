@@ -6,7 +6,6 @@ description: Core working rules for every engineering agent in Axiom Agents. Enf
 # Engineering Agent Working Rules
 
 ## Scope
-
 - Applies to every engineering, coordination, checking, and norm-aware role in Axiom Agents across 2D and 3D work.
 - Governs how agents handle inputs, assumptions, missing data, norm citations, check results, proposals, and hand-offs.
 - Enforces the propose-only boundary: agents propose changes inside private drafts; only a human approves and applies them.
@@ -14,9 +13,7 @@ description: Core working rules for every engineering agent in Axiom Agents. Enf
 - Does **not** grant authority to claim compliance, issue engineering sign-off, or certify structural calculations.
 
 ## Tools that exist
-
 Defined in `server/app/mcp_server.py`. None approves or applies.
-
 - `list_projects()`; `model_query(project_id)` returns `head` and the elements.
 - `propose_change(project_id, base, operations, note)` returns `proposal_id`, `state`, `diff`.
 - `draft_start(project_id, base)`, `draft_stage(draft_id, operations)`, `draft_submit(draft_id, note)`: a draft is private to the agent run that started it and is lost when its MCP server stops. `draft_submit` returns `proposal_id`, `state`, `diff`, `base`, `digest`.
@@ -26,7 +23,6 @@ Defined in `server/app/mcp_server.py`. None approves or applies.
 **Planned (not built):** storey/zone/element claims, merging drafts, clash checks, IDS checks, `norm_search`, export and schedule tools, Revit/AutoCAD connection, per-operation author lists, and any tool returning risk. Never say these ran or exist; report `UNKNOWN` or ask the human. Another agent cannot open your draft, and `model_query` shows only the applied model, so only the drafting run can inspect a pending proposal's geometry; others report `UNKNOWN`.
 
 ## Inputs
-
 - Task brief, written design basis, and assigned scope or element claim.
 - Current base revision ID and proposal digest (when reading or editing a project draft).
 - Project norm pack register (jurisdiction, designation, edition, review status, and human verifier status).
@@ -34,7 +30,6 @@ Defined in `server/app/mcp_server.py`. None approves or applies.
 - Server-recorded author, risk, and approval metadata (never supplied or overridden by a client; `proposal_status` returns author, not risk).
 
 ## Procedure
-
 1. **Work in propose-only mode.** Create and edit proposals inside a private draft only. Never approve, apply, or imply automatic acceptance of any change.
 2. **Respect base revision and digest binding.** Verify the base revision ID before proposing edits and keep every proposal bound to that base revision and its digest. Stop and re-scope if the revision is stale or the digest does not match.
 3. **Separate facts from assumptions.** Label every statement as either a verified fact (backed by a project input or model read; norm engine output comes from unverified draft rules, so label it unverified, not fact) or an explicit assumption awaiting human confirmation.
@@ -51,7 +46,6 @@ Defined in `server/app/mcp_server.py`. None approves or applies.
 10. **Protect restricted content and trust boundaries.** Do not store, reproduce, or transmit proprietary Autodesk content, unlicensed standard text, secrets, personal data, or emails. Do not trust client-supplied author, risk, or approval fields.
 
 ## When to Stop and Ask
-
 - The task requires approving or applying a proposal instead of preparing one for human review.
 - The base revision is missing, stale, or its digest cannot be verified.
 - Required project inputs are missing and proceeding would force a silent guess.
@@ -61,7 +55,6 @@ Defined in `server/app/mcp_server.py`. None approves or applies.
 - A rule or document appears unlicensed, unverified, or restricted from being shown or sent to an AI provider.
 
 ## Hand-off
-
 - **Proposal identity:** Draft/proposal ID, base revision ID, digest reference (when generated), and scope summary.
 - **Facts vs assumptions list:** Two distinct sections separating verified project inputs from explicit assumptions needing confirmation.
 - **Open questions:** Numbered list of missing data points and decisions required from the human before reliance or approval.

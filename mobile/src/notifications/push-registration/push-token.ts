@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications'
+import { Platform } from 'react-native'
 import type {
   MobilePushApnsEnvironment,
   MobilePushPlatform
@@ -27,7 +28,13 @@ function toMobilePushToken(raw: { type: string; data: unknown }): MobilePushToke
   return raw.type === 'android' ? { platform: 'android', token: raw.data } : null
 }
 
+// Axiom fork: Android tokens would register with upstream's Firebase project.
+const nativePushOff = (): boolean => Platform.OS === 'android'
+
 export async function getDevicePushToken(): Promise<MobilePushToken | null> {
+  if (nativePushOff()) {
+    return null
+  }
   try {
     return toMobilePushToken(await Notifications.getDevicePushTokenAsync())
   } catch {
@@ -36,6 +43,9 @@ export async function getDevicePushToken(): Promise<MobilePushToken | null> {
 }
 
 export function addPushTokenListener(listener: (token: MobilePushToken) => void): () => void {
+  if (nativePushOff()) {
+    return () => {}
+  }
   try {
     const subscription = Notifications.addPushTokenListener((raw) => {
       const token = toMobilePushToken(raw)

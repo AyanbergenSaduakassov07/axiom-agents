@@ -191,6 +191,17 @@ describe('env-proxy-websocket-agent', () => {
     }
   })
 
+  it('refuses to dial an upstream director, relay cell or host', () => {
+    expect(() => createEnvProxiedWebSocket('wss://relay.onorca.dev/v1/connect/x')).toThrow(
+      'Upstream services are turned off'
+    )
+    const dialed = openRemoteRuntimeWebSocket(
+      { endpoint: 'wss://relay-c1.onorca.dev', hostPublicKeyB64: btoa('k'.repeat(32)) } as never,
+      { onError: vi.fn(), onClose: vi.fn(), onFrame: vi.fn() }
+    )
+    expect(dialed.ok ? '' : dialed.error.message).toContain('Upstream services are turned off')
+  })
+
   it('resolves env proxy precedence, protocol matching, port validation, and NO_PROXY/loopback bypass', () => {
     const cases: [string, Record<string, string | undefined>, string | null][] = [
       ['wss://relay.orca.dev/v1/host/control', {}, null],

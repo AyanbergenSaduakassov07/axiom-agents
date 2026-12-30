@@ -214,7 +214,8 @@ export function prepareLoadedProfileSettings(
       agentPermissionDefault: settings?.agentPermissionDefault,
       agentPermissionOverrides: settings?.agentPermissionOverrides
     },
-    process.platform
+    process.platform,
+    'ask'
   )
   const migratedWindowsRuntimeDefault =
     settings?.localWindowsRuntimeDefault === undefined

@@ -23,6 +23,7 @@ const {
 
 const MAC_TERMINAL_HOST_NAME = 'Orca Agents'
 const MAC_TERMINAL_HOST_EXECUTABLE = 'Orca Agents'
+const MAC_TERMINAL_HOST_DISPLAY_NAME = 'Axiom Agents'
 const macTerminalHostSignIgnore = [`/Contents/Helpers/${MAC_TERMINAL_HOST_NAME}\\.app(/|$)`]
 const NODE_PTY_FILES = [
   'package.json',
@@ -226,8 +227,8 @@ function buildMacTerminalHostInfo({ appInfo, usageDescriptions, minimumOs }) {
   return {
     ...usageDescriptions,
     CFBundleIdentifier: appInfo.CFBundleIdentifier,
-    CFBundleName: MAC_TERMINAL_HOST_NAME,
-    CFBundleDisplayName: MAC_TERMINAL_HOST_NAME,
+    CFBundleName: MAC_TERMINAL_HOST_DISPLAY_NAME,
+    CFBundleDisplayName: MAC_TERMINAL_HOST_DISPLAY_NAME,
     CFBundleExecutable: MAC_TERMINAL_HOST_EXECUTABLE,
     CFBundlePackageType: 'APPL',
     CFBundleInfoDictionaryVersion: '6.0',
@@ -243,8 +244,8 @@ function buildMacTerminalHostInfo({ appInfo, usageDescriptions, minimumOs }) {
 function findMacTerminalHostInfoProblems(info, { appId, usageDescriptions, minimumOs }) {
   const problems = []
   for (const [key, expected] of Object.entries({
-    CFBundleName: MAC_TERMINAL_HOST_NAME,
-    CFBundleDisplayName: MAC_TERMINAL_HOST_NAME,
+    CFBundleName: MAC_TERMINAL_HOST_DISPLAY_NAME,
+    CFBundleDisplayName: MAC_TERMINAL_HOST_DISPLAY_NAME,
     CFBundleExecutable: MAC_TERMINAL_HOST_EXECUTABLE
   })) {
     if (info[key] !== expected) {

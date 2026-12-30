@@ -1,4 +1,3 @@
-import { isUpstreamServiceUrl } from '../../shared/network/upstream-services'
 import { getMainHttpClient, type MainHttpFetchInit } from './http-client'
 
 /**
@@ -14,9 +13,7 @@ export function mainSessionFetch(
   if (input instanceof Request) {
     return Promise.reject(new TypeError('mainSessionFetch takes a URL, not a Request'))
   }
-  if (isUpstreamServiceUrl(String(input))) {
-    return Promise.reject(new TypeError('Upstream services are turned off in Axiom Agents'))
-  }
+  // The shared client refuses upstream URLs.
   return getMainHttpClient().fetch(String(input), {
     ...init,
     credentials: 'omit',

@@ -1,3 +1,4 @@
+import { isUpstreamServiceUrl } from '#shared/network/upstream-services'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
@@ -111,7 +112,10 @@ export class AgentStateRulesLiveUpdater {
     this.stop()
     const settings = this.deps.readSettings()
     const live = this.deps.isPackaged && settings.agentStateRulesLiveUpdates !== false
-    const run = { channel: live ? agentStateRulesChannelForAppVersion(this.deps.appVersion) : null }
+    const channel = live ? agentStateRulesChannelForAppVersion(this.deps.appVersion) : null
+    // Axiom fork: upstream rules are neither downloaded nor applied from an old cache.
+    const upstream = channel !== null && isUpstreamServiceUrl(agentStateRulesDownloadUrl(channel))
+    const run = { channel: upstream ? null : channel }
     this.run = run
     const overridePath = settings.agentStateRulesPath
     const [override, cached] = await Promise.all([

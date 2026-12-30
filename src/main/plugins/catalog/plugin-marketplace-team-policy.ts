@@ -9,6 +9,7 @@ import {
   OFFICIAL_MARKETPLACE_GIT_SOURCE,
   type PluginMarketplaceGitSource
 } from '#shared/plugins/catalog/plugin-marketplace'
+import { isUpstreamGitUrl } from '#shared/network/upstream-services'
 import { repeatedCatalogSource } from '#shared/plugins/catalog/plugin-installed-catalog'
 import { COMMUNITY_MARKETPLACE_GIT_SOURCE } from '#shared/plugins/catalog/plugin-install-link'
 import {
@@ -61,7 +62,8 @@ export function allowsTeamCatalogSource(
   source: CatalogSource,
   capabilities: OrcaCloudCapabilities | undefined
 ): boolean {
-  if (capabilities?.flags[flags.plugins] === false) {
+  // Axiom fork: upstream catalogs are never registered, listed or fetched.
+  if (isUpstreamGitUrl(source.url) || capabilities?.flags[flags.plugins] === false) {
     return false
   }
   if (findInternalCatalog(source, capabilities)) {
@@ -121,7 +123,7 @@ export class PluginMarketplaceTeamPolicy {
     const capabilities = this.getCapabilities?.()
     const sources = await store.listSources()
     if (!capabilities) {
-      return [...sources]
+      return sources.filter(({ source }) => this.allows(source, capabilities))
     }
     const visible = sources.filter(({ source }) => this.allows(source, capabilities))
     const visibleIds = new Set(visible.map(({ id }) => id))

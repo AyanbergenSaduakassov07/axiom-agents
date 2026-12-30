@@ -2,6 +2,11 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { resolveResumeLaunchRecipe } from '../choices/resume-launch-recipe'
 import { setAgentFullAccessPolicy } from '../permissions/agent-full-access-policy'
 import { buildAgentResumeStartupPlan } from './tui-agent-resume-startup'
+import {
+  resolveTuiAgentLaunchArgs,
+  resolveTuiAgentLaunchEnv,
+  type AgentLaunchProfileSettings
+} from '../choices/tui-agent-launch-defaults'
 
 afterEach(() => setAgentFullAccessPolicy(() => false))
 
@@ -40,6 +45,40 @@ describe.each([false, true])('Codex recovery with full access blocked=%s', (bloc
     expect(command).toContain('-a on-request -s read-only -c approvals_reviewer=user')
     expect(JSON.stringify(ask)).not.toContain('--approve-for-me')
     expect(recover('auto')?.launchCommand).toContain('--approve-for-me')
-    expect(recover()?.launchCommand.includes('--approve-for-me')).toBe(blocked || fork)
+    expect(recover()?.launchCommand).toContain('--approve-for-me')
+  })
+})
+
+describe('permissions with no saved choice', () => {
+  const claudeSession = {
+    key: 'session_id',
+    id: 'abc',
+    permissionMode: 'bypassPermissions'
+  } as const
+  const resume = (agent: 'claude' | 'codex', settings: AgentLaunchProfileSettings) =>
+    buildAgentResumeStartupPlan({
+      agent,
+      providerSession: claudeSession,
+      cmdOverrides: {},
+      platform: 'linux',
+      ...resolveResumeLaunchRecipe(undefined, agent, claudeSession, settings)
+    })?.launchCommand.replaceAll("'", '')
+
+  it('launches with Ask flags and no bypass env', () => {
+    expect(resolveTuiAgentLaunchArgs('claude', {})).toBe('--permission-mode default')
+    expect(resolveTuiAgentLaunchArgs('gemini', {})).toBe('')
+    expect(resolveTuiAgentLaunchEnv('goose', {})).toEqual({})
+  })
+
+  it('does not rebuild Claude bypass from the saved grant', () => {
+    expect(resume('claude', {})).toContain('--permission-mode default')
+    expect(resume('claude', { agentPermissionDefault: 'ask' })).not.toContain('dangerously')
+    expect(resume('claude', { agentPermissionDefault: 'full-access' })).toContain(
+      '--dangerously-skip-permissions'
+    )
+  })
+
+  it('resumes Codex with explicit Ask instead of the thread permissions', () => {
+    expect(resume('codex', {})).toContain('-a on-request -s read-only -c approvals_reviewer=user')
   })
 })

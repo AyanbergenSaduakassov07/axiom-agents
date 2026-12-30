@@ -248,7 +248,7 @@ export function piRpcLaunchPart(
       launch: {
         command,
         prefixArgs,
-        fullAccess: deps.resolveFullAccess?.() ?? true,
+        fullAccess: deps.resolveFullAccess?.() ?? false,
         previous,
         ...(sessionFile || forkFile
           ? { lineage: piConversationFiles(record.providerHandleChain) }

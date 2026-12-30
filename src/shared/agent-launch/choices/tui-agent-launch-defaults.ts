@@ -211,7 +211,7 @@ export function resolveTuiAgentLaunchRawArgs(
   )
 }
 
-/** Legacy missing Arguments use Orca’s bypass default; Manual stores an explicit empty value that overrides it. */
+/** Missing Arguments ask; only saved text or a saved choice bypasses. */
 export function resolvedTuiAgentArgsBypassPermissions(
   agent: TuiAgent,
   settings:
@@ -252,11 +252,7 @@ export function resolveTuiAgentLaunchEnv(
         )
       : undefined
   if (!hasTypedAgentPermission(settings) || !isTuiAgent(agent)) {
-    const entries = own ?? Object.entries(getTuiAgentDefaultEnv(agent))
-    if (!own) {
-      entries.forEach(([name, value]) => visitBaseEntry?.(name, value))
-    }
-    return Object.fromEntries(entries)
+    return Object.fromEntries(own ?? [])
   }
   const added = Object.entries(
     agentPermissionEnv(agent, resolveAgentPermission(agent, settings).choice)

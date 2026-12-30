@@ -1,3 +1,4 @@
+import { assertNotUpstreamService } from '../../../network/upstream-services'
 import * as z from 'zod'
 import { parseRetryAfterHeaderMs } from '../../../network/retry-after-header'
 import type { MobileRelayEndpoint } from '../mobile-relay-credential-contract'
@@ -128,6 +129,7 @@ async function postResolve(
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
     const url = new URL('/v1/resolve', origin)
+    assertNotUpstreamService(url.href)
     const response = await args.fetchImpl(url.toString(), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

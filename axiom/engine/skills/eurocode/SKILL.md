@@ -6,7 +6,6 @@ description: Procedure for working with Eurocode packs and national annexes in a
 # Eurocode & National Annex Procedure
 
 ## Scope
-
 - Guides agents when a project uses Eurocodes and their applicable national annex within Axiom Agents' jurisdiction-aware workflow.
 - Applies solely to process, source verification, scoping, and reporting.
 - Works strictly inside the propose-only workflow: agents propose; only a human approves and applies. No arbitrary code execution (`ifc_execute`, `send_code`, LISP).
@@ -16,9 +15,7 @@ description: Procedure for working with Eurocode packs and national annexes in a
 - Does **not** copy or ship Autodesk content or use GPL/AGPL tools.
 
 ## Tools that exist
-
 Defined in `server/app/mcp_server.py`. None approves or applies.
-
 - `list_projects()`; `model_query(project_id)` returns `head` and the elements.
 - `propose_change(project_id, base, operations, note)` returns `proposal_id`, `state`, `diff`.
 - `draft_start(project_id, base)`, `draft_stage(draft_id, operations)`, `draft_submit(draft_id, note)`: a draft is private to the agent run that started it and is lost when its MCP server stops. `draft_submit` returns `proposal_id`, `state`, `diff`, `base`, `digest`.
@@ -28,14 +25,12 @@ Defined in `server/app/mcp_server.py`. None approves or applies.
 **Planned (not built):** storey/zone/element claims, merging drafts, clash checks, IDS checks, `norm_search`, export and schedule tools, Revit/AutoCAD connection, per-operation author lists, and any tool returning risk. Never say these ran or exist; report `UNKNOWN` or ask the human. Another agent cannot open your draft, and `model_query` shows only the applied model, so only the drafting run can inspect a pending proposal's geometry; others report `UNKNOWN`.
 
 ## Inputs
-
 - Written design basis specifying the project country/jurisdiction and whether a national annex applies.
 - Project norm pack register listing document designations, editions, amendments, national annex reference, legal status, licensing status, and human verifier status.
 - Confirmation that licensed/approved sources are available for reading, display, and AI-provider processing.
 - Raw check-engine outputs (when executed on a proposal bound to a base revision and digest).
 
 ## Procedure
-
 1. **Confirm the applicable country and national annex.** Never assume a default country or a generic national annex. Check the design basis and project register for the exact jurisdiction and corresponding national annex; if unstated, record it as missing input and stop before applying jurisdiction-dependent rules.
 2. **Verify edition and legal status in the project register.** Inspect the project register for the stated edition, amendment status, legal adoption status, and human verification status. Label any document that is `draft`, unverified, or awaiting catalogue confirmation as **unverified**.
 3. **Use only licensed and approved project sources.** Confirm that the project holds permission to store, display, and send any referenced text to an AI provider. Do not quote, reconstruct, or supply Eurocode text, part numbers, factors, or values from model memory.
@@ -45,7 +40,6 @@ Defined in `server/app/mcp_server.py`. None approves or applies.
 7. **Flag missing data and cross-jurisdiction conflicts.** Where a project mixes international packs with national editions or national annexes, record any conflict or ambiguity as an open question for the human and licensed engineer to resolve.
 
 ## When to Stop and Ask
-
 - The project country/jurisdiction or applicable national annex is not confirmed in the design basis.
 - The edition, amendment, or legal status is absent or unverified in the project register.
 - No licensed or approved source is confirmed, or permission to send text to an AI provider is unclear.
@@ -54,7 +48,6 @@ Defined in `server/app/mcp_server.py`. None approves or applies.
 - A required national annex or rule is absent from the project pack and cannot be evaluated.
 
 ## Hand-off
-
 - **Jurisdiction & annex confirmation:** Country/jurisdiction and national annex recorded from the design basis (or flagged as missing).
 - **Register & licence status:** Edition, legal status, verification status (`verified` vs **unverified**), and confirmation of licensed/approved project sources.
 - **Check summary:** Engine check results using only `pass`, `fail`, `needs input`, and `UNKNOWN` (with absent rules or national annexes explicitly reported as `UNKNOWN`), tied to the proposal's base revision ID and digest.

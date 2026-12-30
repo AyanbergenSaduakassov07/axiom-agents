@@ -261,7 +261,18 @@ function createPlatformRustHelperResources(platform) {
     }
   ]
 }
+// OFL, MIT, Apache and CC BY require the notices to travel with every bundled font.
+const fontLicenseResources = [
+  { from: 'resources/licenses/fonts', to: 'licenses/fonts' },
+  {
+    from: 'mobile/assets/fonts',
+    to: 'licenses/fonts',
+    filter: ['*-OFL.txt', '!SymbolsNerdFontMono-OFL.txt']
+  },
+  { from: 'node_modules/katex/LICENSE', to: 'licenses/fonts/KaTeX-LICENSE.txt' }
+]
 const commonExtraResources = [
+  ...fontLicenseResources,
   {
     from: `${journalFileLockBuildDir}/\${arch}`,
     to: 'bin',
@@ -406,7 +417,6 @@ module.exports = {
     '!notes{,/**/*}',
     // Local tooling directories are not runtime inputs and may contain symlink loops.
     '!{.claude,.grok,.agents,.codex}{,/**/*}',
-    '!Casks{,/**/*}',
     '!{AGENTS.md,CLAUDE.md,DEVELOPING.md,bundle-size-progress.md,ORCHESTRATION_IMPLEMENTATION_CHECKLIST.md,ORCHESTRATION_STRUCTURED_OUTPUT_DESIGN.md}',
     '!out/**/*.test.js',
     // Why: main builds with sourcemap:'hidden' so release CI can publish maps
@@ -444,7 +454,7 @@ module.exports = {
     // Platform CLI launchers/scripts and ripgrep licenses ship via extraResources, not app.asar.
     '!resources/darwin{,/**/*}',
     '!resources/linux{,/**/*}',
-    '!resources/licenses/ripgrep{,/**/*}',
+    '!resources/licenses/{ripgrep,fonts}{,/**/*}',
     // Renderer-only assets bundled into out/renderer/assets by Vite (?url) and icon source scripts.
     '!resources/{gremlin,opencode,claude}.webp',
     '!resources/ghostty.svg',

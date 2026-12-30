@@ -11,6 +11,7 @@ import type { ProviderProcessLaunch } from '../../../provider-process/provider-p
 import { toolFreeSession, type ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
 import { compareAppVersions } from '../../../../shared/app-lifecycle/identity/app-version'
 import type { AgentCliVersionCheck } from '../../../agent-launch/preflight/agent-cli-version-probe'
+import { AgentSessionPreSpawnError } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import { AgentCliInstallationError } from '../../../native-chat/agent-launch/agent-cli-installation-error'
 import type { PiBackgroundWorkLaunch } from '../background-work/rpc-background-work-bridge'
 import { PI_BACKGROUND_WORK_DIR_ENV } from '../background-work/rpc-background-work-bridge-source'
@@ -136,8 +137,13 @@ export function piSessionlessToolLimit(
 
 /** Pi stores its own sessions; an explicit session file is shared with terminal resumes. */
 export function buildPiRpcLaunch(options: PiRpcLaunchOptions): ProviderProcessLaunch {
-  if (!options.fullAccess) {
-    throw new Error('Pi structured chat supports full access only')
+  // A tool-limited run (a bot's look-around) cannot write or run anything.
+  if (!options.fullAccess && !options.tools) {
+    throw new AgentSessionPreSpawnError(
+      new Error(
+        'Pi never asks for approval, so Pi chat needs Full access. Choose Full access in Agent Permissions, or use Pi in the terminal.'
+      )
+    )
   }
   if (options.sessionFile !== undefined && !options.sessionFile.trim()) {
     throw new Error('Pi resume requires a session file')

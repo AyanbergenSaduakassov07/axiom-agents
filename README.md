@@ -1,15 +1,15 @@
 <h1 align="center">
-  <a href="https://orca.dev"><img src="resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
+  <img src="resources/build/icon.png" alt="Axiom Agents" width="64" valign="middle" /> Axiom Agents
 </h1>
 
 <p align="center">
-  <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub stars" /></a>
-  <a href="https://github.com/stablyai/orca/releases"><img src="docs/assets/readme-downloads.svg" alt="Total downloads across all releases" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="License: MIT" />
-  <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Join the Orca Discord" /></a>
-  <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Follow Orca on X" /></a>
   <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-4493F8?style=flat-square" alt="Supported platforms: macOS, Windows, and Linux" />
 </p>
+
+Axiom Agents is a rebranded fork of [Orca](https://github.com/stablyai/orca) by Stably AI and its contributors, used under the MIT License. It is not an official Orca release and is not affiliated with Stably AI.
+
+**There are no prebuilt downloads yet.** To use Axiom Agents, [build it from source](#install). The Orca installers, packages, and mobile store apps install upstream Orca, not Axiom Agents.
 
 <p align="center">
   <sub><a href="docs/readme/README.zh-CN.md">中文</a> · <a href="docs/readme/README.ja.md">日本語</a> · <a href="docs/readme/README.ko.md">한국어</a> · <a href="docs/readme/README.es.md">Español</a> · <a href="docs/readme/README.fr.md">Français</a> · <a href="docs/readme/README.pt.md">Português</a> · <a href="docs/readme/README.tr.md">Türkçe</a> · <a href="docs/readme/README.ru.md">Русский</a> · <a href="docs/readme/README.uk.md">Українська</a></sub>
@@ -21,13 +21,17 @@
   Open source. Bring your own everything: your Claude Code or Codex, your local or remote machines, your tools. Ask from Slack or your phone. When it needs you, it's one tab away.
 </p>
 
-<h3 align="center"><a href="https://orca.dev/download"><ins>Download Orca</ins></a> &nbsp;·&nbsp; <a href="https://orca.dev/bots"><ins>Explore bots →</ins></a></h3>
-
 <p align="center">
   <img src="docs/assets/readme-hero.jpg" alt="Orca desktop app with bots, an agent chat, a diff and its changed files, and the Orca mobile app in front showing the same fix in a bot chat" width="960" />
 </p>
 
+## Construction engineering
+
+The engine for modelling beside AutoCAD and Revit is in [`axiom/`](axiom/). It is not wired into the app yet.
+
 ## Features
+
+The feature descriptions, screenshots, and documentation links below come from upstream Orca.
 
 <table>
 <tr>
@@ -93,7 +97,7 @@ Pair a Remote Orca Server, work on any SSH host, or give a worktree its own clou
 
 Pair Orca with the mobile app to get pinged when an agent needs you, reply in chat, and keep work moving on any of your machines when you are away from your desk.
 
-[iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Android APK 0.0.86](https://github.com/stablyai/orca/releases/download/android-v0.0.86/app-release.apk) · [Docs →](https://orca.dev/docs/mobile)
+[Docs →](https://orca.dev/docs/mobile)
 
 </td>
 <td width="50%">
@@ -226,7 +230,6 @@ Put agents, terminals, browsers, and diffs side by side in split panes shaped to
 - **[Usage &amp; Accounts](https://orca.dev/docs/agents/usage-tracking)**: see how much of your agent limits you've used and when they reset, and switch accounts without logging out.
 - **[Automations](https://orca.dev/docs/cli/automations)**: schedule prompts to run on any repo: nightly dependency bumps, weekly triage, flaky-test sweeps.
 - **[Computer Use](https://orca.dev/docs/cli/computer-use)**: when there's no CLI or API, agents can see and drive desktop apps and external browsers.
-- **And many, many more**: we ship daily, so this list is perpetually behind. The [changelog](https://github.com/stablyai/orca/releases) is the real feature list.
 
 ---
 
@@ -284,62 +287,42 @@ Works with **any CLI agent** — if it runs in a terminal, it runs in Orca.
 
 ## Install
 
-### Desktop — macOS, Windows, Linux
+No release has been published for this fork, so you build it from source.
 
-- **[Download from orca.dev](https://orca.dev/download)**
-- Or grab a build directly: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [All builds](https://github.com/stablyai/orca/releases/latest)
-
-_Or via a package manager:_
+You need Git, Node 24 (24.16.0 or later), the pnpm version in `packageManager` in [`package.json`](package.json), and the Bun version in [`config/.bun-version`](config/.bun-version). `pnpm install` compiles native modules, so you also need a C++ toolchain and Python 3. See [docs/development.md](docs/development.md) for the per-OS packages.
 
 ```bash
-# macOS (Homebrew)
-# Always use the full name; bare `orca` is an unrelated Plotly cask.
-brew install --cask stablyai/orca/orca
-# Upgrade an existing install
-brew upgrade --cask stablyai/orca/orca
-# Release candidates (conflicts with the stable cask; uninstall it first)
-brew install --cask stablyai/orca/orca@rc
-
-# Arch Linux (AUR) — or stably-orca-git to build from source
-yay -S stably-orca-bin
+git clone https://github.com/AyanbergenSaduakassov07/axiom-agents.git
+cd axiom-agents
+pnpm install
+pnpm -C mobile install --frozen-lockfile
+pnpm dev
 ```
 
-### Mobile App — iOS, Android
+`pnpm dev` runs the desktop app from the checkout. To package it, install a Rust toolchain (`cargo`) as well and run the script for your OS:
 
-Pair with your desktop app to monitor and steer your agents from your phone.
+```bash
+pnpm build:mac     # macOS
+pnpm build:win     # Windows
+pnpm build:linux   # Linux
+```
 
-- **iOS:** [Download on the App Store](https://apps.apple.com/us/app/orca-ide/id6766130217)
-- **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Download APK 0.0.86](https://github.com/stablyai/orca/releases/download/android-v0.0.86/app-release.apk) · [Install guide](https://orca.dev/docs/android-apk)
+A package you build yourself is not signed with a release certificate or notarized.
+
+The executable, the CLI command, and many internal names are still `orca`.
 
 ---
 
-## Community &amp; Support
+## Feedback
 
-- **Discord:** Join the community on **[Discord](https://discord.gg/fzjDKHxv8Q)**.
-- **Twitter / X:** Follow **[@orca_build](https://x.com/orca_build)** for updates and announcements.
-- **WeChat:** [Join the Orca community on WeChat](https://orca.dev/wechat). If the group is full, check back in 24 hours.
-- **Feedback &amp; Ideas:** We ship fast. Missing something? [Request a new feature](https://github.com/stablyai/orca/issues).
-- **Privacy:** See the [privacy &amp; telemetry docs](https://orca.dev/docs/telemetry) for what anonymous usage data Orca collects and how to opt out.
-- **Show Support:** [Star](https://github.com/stablyai/orca) this repo to follow along with our daily ships.
+Report problems with this fork in [its issue tracker](https://github.com/AyanbergenSaduakassov07/axiom-agents/issues), not upstream's.
 
 ---
 
 ## Developing
 
-Want to contribute or run locally? See our [CONTRIBUTING.md](.github/CONTRIBUTING.md) guide, and [ARCHITECTURE.md](docs/ARCHITECTURE.md) for a map of the code.
-
-<a href="https://github.com/stablyai/orca/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=stablyai/orca&max=500&columns=30" alt="Orca contributors" />
-</a>
-
-<p align="center">
-  <img src="docs/assets/star-history.png" alt="GitHub star history chart for stablyai/orca" width="880" />
-</p>
-
-## Signed Builds
-
-Windows code signing sponsored/provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+See [CONTRIBUTING.md](.github/CONTRIBUTING.md), inherited from upstream Orca, and [ARCHITECTURE.md](docs/ARCHITECTURE.md) for a map of the code.
 
 ## License
 
-Orca is free and open source under the [MIT License](LICENSE).
+Axiom Agents is based on Orca and distributed under the [MIT License](LICENSE). The upstream copyright notice is kept in that file.

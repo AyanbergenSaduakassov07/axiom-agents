@@ -51,3 +51,19 @@ describe('resolveRelayEndpoint front-door fallback', () => {
     ).rejects.toBeInstanceOf(TypeError)
   })
 })
+
+it('never asks an upstream director or door', async () => {
+  const r = route(null, () => answer(DOOR))
+  await expect(
+    resolveRelayEndpoint({
+      relay: {
+        ...relay,
+        directorUrl: 'https://relay.onorca.dev',
+        cellUrl: 'https://relay-c1.onorca.dev'
+      },
+      resumeToken: 'R'.repeat(43),
+      fetchImpl: r.fetchImpl
+    })
+  ).rejects.toThrow('Upstream services are turned off')
+  expect(r.asked).toEqual([])
+})

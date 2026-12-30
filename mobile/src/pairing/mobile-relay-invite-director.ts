@@ -1,3 +1,7 @@
+import {
+  isUpstreamServiceUrl,
+  UPSTREAM_SERVICES_OFF
+} from '../../../src/shared/network/upstream-services'
 import type { PairingRelay } from '../../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import { relayConnectWebSocketUrl } from '../../../src/shared/remote-runtime/relay/client/relay-connect-url'
 import { RelayMovedSchema } from '../../../src/shared/remote-runtime/relay/mobile-relay-phone-protocol'
@@ -28,6 +32,9 @@ export function resolvePairingInviteThroughDirector(args: {
   timeoutMs?: number
   createSocket?: (url: string) => WebSocket
 }): Promise<PairingRelay> {
+  if (isUpstreamServiceUrl(args.relay.directorUrl)) {
+    return Promise.reject(new Error(UPSTREAM_SERVICES_OFF))
+  }
   const socket = (args.createSocket ?? ((url) => new WebSocket(url)))(
     relayConnectWebSocketUrl(args.relay.directorUrl, args.relay.relayHostId)
   )

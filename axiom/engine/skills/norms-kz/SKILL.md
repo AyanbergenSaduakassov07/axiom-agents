@@ -6,7 +6,6 @@ description: Procedure for working with Kazakhstan construction norm packs in Ax
 # Kazakhstan Norm Packs Procedure
 
 ## Scope
-
 - Guides agents when consulting, referencing, or running checks against a Kazakhstan construction norm pack inside Axiom Agents.
 - Covers only the designations and register status recorded in the project documentation (`docs/NORMS.md`):
   - `СН РК` — **unverified**
@@ -20,9 +19,7 @@ description: Procedure for working with Kazakhstan construction norm packs in Ax
 - Does **not** copy or ship Autodesk content or use GPL/AGPL tools.
 
 ## Tools that exist
-
 Defined in `server/app/mcp_server.py`. None approves or applies.
-
 - `list_projects()`; `model_query(project_id)` returns `head` and the elements.
 - `propose_change(project_id, base, operations, note)` returns `proposal_id`, `state`, `diff`.
 - `draft_start(project_id, base)`, `draft_stage(draft_id, operations)`, `draft_submit(draft_id, note)`: a draft is private to the agent run that started it and is lost when its MCP server stops. `draft_submit` returns `proposal_id`, `state`, `diff`, `base`, `digest`.
@@ -32,7 +29,6 @@ Defined in `server/app/mcp_server.py`. None approves or applies.
 **Planned (not built):** storey/zone/element claims, merging drafts, clash checks, IDS checks, `norm_search`, export and schedule tools, Revit/AutoCAD connection, per-operation author lists, and any tool returning risk. Never say these ran or exist; report `UNKNOWN` or ask the human. Another agent cannot open your draft, and `model_query` shows only the applied model, so only the drafting run can inspect a pending proposal's geometry; others report `UNKNOWN`.
 
 ## Inputs
-
 - Citation register in this repo: `knowledge/kz/register.yaml` (all entries unverified).
 - Draft register in the separate Axiom BIM checkout, not this repo: `standards/kz/norm-register.yaml` (`review_status: draft`, snapshot `2024-07`, source: ЕГФНТД catalogue).
 - Explicit project confirmation of:
@@ -43,7 +39,6 @@ Defined in `server/app/mcp_server.py`. None approves or applies.
 - Task design basis and open-questions log.
 
 ## Procedure
-
 1. **Confirm register state before using any reference.** Check `standards/kz/norm-register.yaml` metadata (`review_status: draft`, snapshot `2024-07`, source: ЕГФНТД catalogue). Treat every entry from this draft snapshot as **unverified** until a named human verifier confirms it against the official text.
 2. **Verify legal base and edition currency.** Flag that the `Construction Code of 9 January 2026 (No. 253-VIII)` is noted as the legal base and that the entire register must be re-verified against it. For `СП РК 3.02-101-2012` (residential), state that its status in 2026 is unconfirmed and that its edition must be confirmed in the official catalogue.
 3. **Check licensing and AI-provider permission.** Before storing, showing, quoting, or sending any norm text to an AI provider, confirm that written permission or a valid licence exists from the publisher (catalogue source: ЕГФНТД). If permission is absent or unclear, do not reproduce or transmit norm text.
@@ -54,7 +49,6 @@ Defined in `server/app/mcp_server.py`. None approves or applies.
 8. **Carry unverified labels into review.** Ensure every result referencing `СН РК`, `СП РК`, national Eurocode editions, `Construction Code of 9 January 2026 (No. 253-VIII)`, or `СП РК 3.02-101-2012` displays its **unverified** status prominently for the human approver.
 
 ## When to Stop and Ask
-
 - Permission to store, display, or send norm text to an AI provider is missing or unconfirmed.
 - No named human verifier is assigned for the rules being relied upon.
 - The user asks to rely on `standards/kz/norm-register.yaml` as final, current, or legally authoritative while it remains `review_status: draft` (snapshot `2024-07`).
@@ -63,7 +57,6 @@ Defined in `server/app/mcp_server.py`. None approves or applies.
 - The user asks for a compliance claim, regulatory approval, engineering sign-off, or structural calculation guarantee.
 
 ## Hand-off
-
 - **Register snapshot cited:** `standards/kz/norm-register.yaml`, `review_status: draft`, snapshot `2024-07`, source: ЕГФНТД catalogue.
 - **Verification & licensing gates:** Explicit status of (a) permission to store/show/send norm text to an AI provider, (b) named human verifier assignment, and (c) re-verification against `Construction Code of 9 January 2026 (No. 253-VIII)` and the official catalogue.
 - **Referenced designations (all unverified):** Only those drawn from the project pack, each marked **unverified**.

@@ -1,3 +1,4 @@
+import { isUpstreamGitUrl, UPSTREAM_SERVICES_OFF } from '#shared/network/upstream-services'
 import {
   OFFICIAL_MARKETPLACE_GIT_SOURCE,
   isMarketplaceListingSupported,
@@ -106,6 +107,9 @@ export class PluginMarketplaceService {
 
   async addSource(source: PluginMarketplaceGitSource): Promise<PluginMarketplaceSourceState> {
     const parsedSource = pluginMarketplaceGitSourceSchema.parse(source)
+    if (isUpstreamGitUrl(parsedSource.url)) {
+      throw new Error(UPSTREAM_SERVICES_OFF)
+    }
     if (!this.teamPolicy.allows(parsedSource)) {
       throw new Error('This plugin catalog is turned off by your team.')
     }

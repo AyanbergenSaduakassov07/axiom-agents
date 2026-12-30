@@ -1,3 +1,4 @@
+import { assertNotUpstreamService } from '../../network/upstream-services'
 import type { Socket } from 'node:net'
 import WebSocket from 'ws'
 import { abortSignalReason } from '../../concurrency/abort-signal-reason'
@@ -216,6 +217,7 @@ export function dialRemoteRuntimeSubscription<TResult>({
       options?.connectTimeoutMs
     )
     try {
+      assertNotUpstreamService(connection.endpoint)
       ws = new WebSocket(connection.endpoint, connectOptions)
     } catch (error) {
       const message = errorMessage(error)

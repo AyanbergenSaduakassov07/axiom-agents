@@ -12,7 +12,6 @@ import {
   type ResolvedSessionOptionLaunch
 } from '../../agent-session/options/launch/agent-session-option-launch'
 import type { AgentLaunchProfileSettings } from './tui-agent-launch-defaults'
-import { YOLO_TUI_AGENT_ARGS } from '../permissions/tui-agent-permissions'
 import {
   agentChatPermissionModes,
   savedChatPermissionMode
@@ -48,15 +47,18 @@ export function projectAgentLaunchProfile(
   permissionArgs?: string
 } {
   const typed = hasTypedAgentPermission(settings)
-  const userArgs =
-    input.userArgs ??
-    settings?.agentDefaultArgs?.[agent] ??
-    (typed || input.choices?.permissionMode !== undefined ? '' : (YOLO_TUI_AGENT_ARGS[agent] ?? ''))
+  const saved = input.userArgs ?? settings?.agentDefaultArgs?.[agent]
+  const userArgs = saved ?? ''
   const choices = resolveAgentChoiceLayers({
     agent,
     defaults: {
       ...settings?.agentLaunchChoices?.[agent],
-      ...(typed ? { permissionMode: resolveAgentPermission(agent, settings).choice } : {})
+      // Nothing typed and no saved Arguments: ask.
+      ...(typed
+        ? { permissionMode: resolveAgentPermission(agent, settings).choice }
+        : saved === undefined
+          ? { permissionMode: 'ask' as const }
+          : {})
     },
     explicit: input.choices,
     userArgs,

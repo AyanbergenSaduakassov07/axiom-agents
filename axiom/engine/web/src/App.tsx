@@ -33,7 +33,7 @@ const TOOLS: { tool: Tool; label: string; keys: string; icon: IconName }[] = [
   { tool: 'offset', label: 'Offset', keys: 'OF', icon: 'offset' },
   { tool: 'trim', label: 'Trim', keys: 'TR', icon: 'trim' },
   { tool: 'opening', label: 'Opening', keys: 'OP', icon: 'opening' },
-  { tool: 'measure', label: 'Measure', keys: 'DI', icon: 'measure' }
+  { tool: 'measure', label: 'Measure', keys: 'DI', icon: 'measure' },
 ]
 const HINTS: Partial<Record<Tool, string>> = {
   select: 'Click to select.',
@@ -47,39 +47,15 @@ const HINTS: Partial<Record<Tool, string>> = {
   opening: 'Click two opposite corners of a hole in a slab or roof.',
   beam: 'Click the two ends of a beam.',
   stair: 'Click the bottom of the stair, then the top.',
-  rotate:
-    'Select an element, click the centre, then type degrees and press Enter, or click a direction.',
-  mirror:
-    'Select an element, click two points of the mirror axis. A copy is made; Alt-click the second to flip the original.'
+  rotate: 'Select an element, click the centre, then type degrees and press Enter, or click a direction.',
+  mirror: 'Select an element, click two points of the mirror axis. A copy is made; Alt-click the second to flip the original.',
 }
 // Revit's split: what creates elements, and what acts on them. A tool not listed here is a Build tool.
-const EDIT_TOOLS: Tool[] = [
-  'select',
-  'move',
-  'copy',
-  'rotate',
-  'mirror',
-  'offset',
-  'trim',
-  'measure'
-]
-const TYPES = [
-  'wall',
-  'door',
-  'window',
-  'column',
-  'beam',
-  'stair',
-  'slab',
-  'roof',
-  'opening',
-  'space',
-  'grid'
-]
+const EDIT_TOOLS: Tool[] = ['select', 'move', 'copy', 'rotate', 'mirror', 'offset', 'trim', 'measure']
+const TYPES = ['wall', 'door', 'window', 'column', 'beam', 'stair', 'slab', 'roof', 'opening', 'space', 'grid']
 
 const startTheme = (): Theme =>
-  (localStorage.getItem('axiom-theme') as Theme) ??
-  (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+  (localStorage.getItem('axiom-theme') as Theme) ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
 
 export default function App() {
   const [projects, setProjects] = useState<Summary[]>([])
@@ -144,9 +120,7 @@ export default function App() {
   if (waiting && waiting.id !== pinned) setPinned(waiting.id)
   // newest first: a stale one with a newer twin was already rebased
   const stale = project?.proposals.find(
-    (p, i, all) =>
-      p.state === 'STALE' &&
-      !all.slice(0, i).some((q) => JSON.stringify(q.operations) === JSON.stringify(p.operations))
+    (p, i, all) => p.state === 'STALE' && !all.slice(0, i).some((q) => JSON.stringify(q.operations) === JSON.stringify(p.operations)),
   )
   const card = waiting ?? stale
 
@@ -164,24 +138,16 @@ export default function App() {
     if (waiting) return setError('Approve or reject the waiting proposal before drawing.')
     if (drawing.current) return setError('Still saving the last element; click again.')
     drawing.current = true
-    const operations =
-      levels.length || !String(operation.op).match(/^(wall|column|beam|stair)/)
-        ? [operation]
-        : [{ op: 'level.create', id: 'L1' }, operation]
+    const operations = levels.length || !String(operation.op).match(/^(wall|column|beam|stair)/) ? [operation] : [{ op: 'level.create', id: 'L1' }, operation]
     // A stair needs a level above its own, so add one when drawing on the top level.
-    if (operation.op === 'stair.create' && level === (levels.at(-1)?.[0] ?? 'L1'))
-      operations.push({ op: 'level.create', id: freeLevelId(operations), height: 3 })
-    run(() => request(`/projects/${project.id}/edit`, { base: project.head, operations })).then(
-      () => (drawing.current = false)
-    )
+    if (operation.op === 'stair.create' && level === (levels.at(-1)?.[0] ?? 'L1')) operations.push({ op: 'level.create', id: freeLevelId(operations), height: 3 })
+    run(() => request(`/projects/${project.id}/edit`, { base: project.head, operations })).then(() => (drawing.current = false))
   }
 
   const change = (operation: Record<string, unknown>) => {
     if (!project) return
     if (waiting) return setError('Approve or reject the waiting proposal before editing.')
-    run(() =>
-      request(`/projects/${project.id}/edit`, { base: project.head, operations: [operation] })
-    )
+    run(() => request(`/projects/${project.id}/edit`, { base: project.head, operations: [operation] }))
   }
 
   const freeLevelId = (pending: Record<string, unknown>[] = []) => {
@@ -199,21 +165,16 @@ export default function App() {
 
   const remove = () => {
     if (!selection || selection.type === 'level') return
-    const hosted = elements
-      .filter(([, el]) => el.wall === picked || el.slab === picked)
-      .map(([id]) => id)
-    if (!project || waiting)
-      return setError('Approve or reject the waiting proposal before drawing.')
+    const hosted = elements.filter(([, el]) => el.wall === picked || el.slab === picked).map(([id]) => id)
+    if (!project || waiting) return setError('Approve or reject the waiting proposal before drawing.')
     const operations = [...hosted, picked].map((id) => ({ op: 'element.delete', id }))
     run(() => request(`/projects/${project.id}/edit`, { base: project.head, operations }))
     setPicked('')
   }
 
-  const undo = () =>
-    project?.head && run(() => request(`/projects/${project.id}/undo`, { head: project.head }))
+  const undo = () => project?.head && run(() => request(`/projects/${project.id}/undo`, { head: project.head }))
 
-  const redo = () =>
-    project && run(() => request(`/projects/${project.id}/redo`, { head: project.head }))
+  const redo = () => project && run(() => request(`/projects/${project.id}/redo`, { head: project.head }))
 
   const download = async (format: 'ifc' | 'dxf' | 'csv') => {
     const blob = await (await request(`/projects/${project!.id}/${format}`)).blob()
@@ -264,25 +225,14 @@ export default function App() {
   })
 
   const toolButton = (t: (typeof TOOLS)[number]) => (
-    <button
-      key={t.tool}
-      className="big"
-      aria-pressed={tool === t.tool}
-      aria-keyshortcuts={t.keys === 'Esc' ? 'Escape' : t.keys.split('').join(' ')}
-      title={`${t.label} (${t.keys})`}
-      onClick={() => (setTool(t.tool), setPlan(true))}
-    >
+    <button key={t.tool} className="big" aria-pressed={tool === t.tool} aria-keyshortcuts={t.keys === 'Esc' ? 'Escape' : t.keys.split('').join(' ')} title={`${t.label} (${t.keys})`} onClick={() => (setTool(t.tool), setPlan(true))}>
       <Icon name={t.icon} size={22} />
       {t.label}
     </button>
   )
 
   return (
-    <div
-      className="app"
-      data-dock={dock.mode}
-      style={{ '--side': `${dock.size}px` } as CSSProperties}
-    >
+    <div className="app" data-dock={dock.mode} style={{ '--side': `${dock.size}px` } as CSSProperties}>
       <header className="titlebar">
         <svg viewBox="0 0 64 64" width="20" height="20" aria-hidden="true">
           <path d="M32 6 54.5 19 32 32 9.5 19Z" fill="#ff5b1f" />
@@ -290,11 +240,7 @@ export default function App() {
           <path d="M32 32 54.5 19v26L32 58Z" fill="#8a8c86" />
         </svg>
         <strong>Axiom Agents</strong>
-        <select
-          aria-label="Project"
-          value={project?.id ?? ''}
-          onChange={(e) => setSelected(e.target.value)}
-        >
+        <select aria-label="Project" value={project?.id ?? ''} onChange={(e) => setSelected(e.target.value)}>
           {projects.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
@@ -311,14 +257,7 @@ export default function App() {
             })
           }}
         >
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="New project"
-            aria-label="New project name"
-            required
-            maxLength={80}
-          />
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New project" aria-label="New project name" required maxLength={80} />
           <button aria-label="Create project">
             <Icon name="plus" size={14} />
           </button>
@@ -335,38 +274,19 @@ export default function App() {
             if (file) upload(file)
           }}
         />
-        <button
-          disabled={!project || Boolean(waiting)}
-          title="Propose the contents of an IFC or DXF file, for you to review"
-          onClick={() => picker.current?.click()}
-        >
+        <button disabled={!project || Boolean(waiting)} title="Propose the contents of an IFC or DXF file, for you to review" onClick={() => picker.current?.click()}>
           <Icon name="import" size={15} /> Import
         </button>
-        <button
-          disabled={!project?.head}
-          title="BIM model for Revit, Bonsai and other IFC tools"
-          onClick={() => run(() => download('ifc'))}
-        >
+        <button disabled={!project?.head} title="BIM model for Revit, Bonsai and other IFC tools" onClick={() => run(() => download('ifc'))}>
           <Icon name="export" size={15} /> BIM (IFC)
         </button>
-        <button
-          disabled={!project?.head}
-          title="2D drawing for AutoCAD and other CAD tools"
-          onClick={() => run(() => download('dxf'))}
-        >
+        <button disabled={!project?.head} title="2D drawing for AutoCAD and other CAD tools" onClick={() => run(() => download('dxf'))}>
           <Icon name="export" size={15} /> CAD (DXF)
         </button>
-        <button
-          disabled={!project?.head}
-          title="Quantities schedule (ведомость объёмов) as a spreadsheet"
-          onClick={() => run(() => download('csv'))}
-        >
+        <button disabled={!project?.head} title="Quantities schedule (ведомость объёмов) as a spreadsheet" onClick={() => run(() => download('csv'))}>
           <Icon name="export" size={15} /> Quantities (CSV)
         </button>
-        <button
-          aria-label={theme === 'dark' ? 'Light theme' : 'Dark theme'}
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-        >
+        <button aria-label={theme === 'dark' ? 'Light theme' : 'Dark theme'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
           <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={15} />
         </button>
       </header>
@@ -386,12 +306,7 @@ export default function App() {
             <Icon name="undo" size={22} />
             Undo
           </button>
-          <button
-            className="big"
-            title="Redo (Cmd Shift Z)"
-            disabled={!project?.head}
-            onClick={redo}
-          >
+          <button className="big" title="Redo (Cmd Shift Z)" disabled={!project?.head} onClick={redo}>
             <Icon name="redo" size={22} />
             Redo
           </button>
@@ -415,15 +330,7 @@ export default function App() {
         <div role="group" aria-label="Visibility" className="layers">
           {TYPES.map((type) => (
             <label key={type}>
-              <input
-                type="checkbox"
-                checked={!hidden.has(type)}
-                onChange={() =>
-                  setHidden(
-                    (h) => new Set(h.has(type) ? [...h].filter((t) => t !== type) : [...h, type])
-                  )
-                }
-              />
+              <input type="checkbox" checked={!hidden.has(type)} onChange={() => setHidden((h) => new Set(h.has(type) ? [...h].filter((t) => t !== type) : [...h, type]))} />
               {type}s
             </label>
           ))}
@@ -440,25 +347,15 @@ export default function App() {
           {levels.map(([id, info]) => (
             <li key={id}>
               <details open={id === level}>
-                <summary
-                  className={id === level ? 'active' : ''}
-                  onClick={() => setActiveLevel(id)}
-                >
+                <summary className={id === level ? 'active' : ''} onClick={() => setActiveLevel(id)}>
                   {info.name ?? id.replace(/^L(\d+)$/, 'Level $1')}
                 </summary>
                 <ul>
                   {elements
-                    .filter(
-                      ([, el]) =>
-                        (el.level ?? shown.elements[el.wall ?? el.slab ?? '']?.level) === id
-                    )
+                    .filter(([, el]) => (el.level ?? shown.elements[el.wall ?? el.slab ?? '']?.level) === id)
                     .map(([child, el]) => (
                       <li key={child}>
-                        <button
-                          title={`${el.type}, id ${child}`}
-                          aria-current={child === picked}
-                          onClick={() => (setPicked(child), setActiveLevel(id))}
-                        >
+                        <button title={`${el.type}, id ${child}`} aria-current={child === picked} onClick={() => (setPicked(child), setActiveLevel(id))}>
                           {names[child]}
                         </button>
                       </li>
@@ -478,11 +375,7 @@ export default function App() {
                     .filter(([, el]) => el.type === 'grid')
                     .map(([id]) => (
                       <li key={id}>
-                        <button
-                          title={`axis, id ${id}`}
-                          aria-current={id === picked}
-                          onClick={() => setPicked(id)}
-                        >
+                        <button title={`axis, id ${id}`} aria-current={id === picked} onClick={() => setPicked(id)}>
                           {names[id]}
                         </button>
                       </li>
@@ -514,12 +407,7 @@ export default function App() {
             Plan {level}
           </button>
           {(['iso', 'top', 'front', 'right'] as const).map((v) => (
-            <button
-              key={v}
-              role="tab"
-              aria-selected={!plan && view === v}
-              onClick={() => (setPlan(false), setView(v), setFit((n) => n + 1))}
-            >
+            <button key={v} role="tab" aria-selected={!plan && view === v} onClick={() => (setPlan(false), setView(v), setFit((n) => n + 1))}>
               {{ iso: '3D', top: 'Top', front: 'Front', right: 'Right' }[v]}
             </button>
           ))}
@@ -537,39 +425,13 @@ export default function App() {
         {plan && <Options tool={tool} sizes={sizes} onChange={setSizes} />}
         <div className="canvas">
           {plan ? (
-            <Plan
-              key={project?.id}
-              model={shown}
-              before={project?.model}
-              diff={preview ? waiting!.diff : undefined}
-              level={level}
-              tool={tool}
-              fit={fit}
-              hidden={hidden}
-              selected={picked}
-              onSelect={setPicked}
-              onDraw={edit}
-              onCursor={setCursor}
-              sizes={sizes}
-            />
+            <Plan key={project?.id} model={shown} before={project?.model} diff={preview ? waiting!.diff : undefined} level={level} tool={tool} fit={fit} hidden={hidden} selected={picked} onSelect={setPicked} onDraw={edit} onCursor={setCursor} sizes={sizes} />
           ) : (
-            <Viewport
-              model={shown}
-              before={project?.model}
-              diff={preview ? waiting!.diff : undefined}
-              view={view}
-              fit={fit}
-              nav={nav}
-              theme={theme}
-              hidden={hidden}
-              selected={picked}
-              onSelect={setPicked}
-            />
+            <Viewport model={shown} before={project?.model} diff={preview ? waiting!.diff : undefined} view={view} fit={fit} nav={nav} theme={theme} hidden={hidden} selected={picked} onSelect={setPicked} />
           )}
           {project && !elements.some(([, el]) => el.type !== 'level') && (
             <p className="empty">
-              Empty model. Press <kbd>WA</kbd> to draw a wall, <kbd>GR</kbd> to set out axes, or
-              describe the building to an agent.
+              Empty model. Press <kbd>WA</kbd> to draw a wall, <kbd>GR</kbd> to set out axes, or describe the building to an agent.
             </p>
           )}
           {error && (
@@ -581,20 +443,12 @@ export default function App() {
       </main>
 
       <Dock dock={dock}>
-        <Harness
-          projectId={project?.id ?? ''}
-          connect={connect}
-          selection={selection ? picked : ''}
-        >
+        <Harness projectId={project?.id ?? ''} connect={connect} selection={selection ? picked : ''}>
           {card && (
             <>
               <Card proposal={card} before={project!.model} head={project!.head} run={run} />
               {waiting && pending.length > 1 && (
-                <button
-                  onClick={() =>
-                    setPinned(pending[(pending.indexOf(waiting) + 1) % pending.length].id)
-                  }
-                >
+                <button onClick={() => setPinned(pending[(pending.indexOf(waiting) + 1) % pending.length].id)}>
                   Next proposal ({pending.length} waiting)
                 </button>
               )}
@@ -606,9 +460,7 @@ export default function App() {
       <footer className="statusbar">
         <span className="coords">{plan ? cursor : ''}</span>
         <span>
-          {tool === 'wall'
-            ? 'Click wall points, or type a length in mm and press Enter. Shift locks ortho, Esc ends.'
-            : (HINTS[tool] ?? `Click a wall to place a ${tool}.`)}
+          {tool === 'wall' ? 'Click wall points, or type a length in mm and press Enter. Shift locks ortho, Esc ends.' : HINTS[tool] ?? `Click a wall to place a ${tool}.`}
         </span>
         <span className="spacer" />
         <span>Revision {project?.head ?? '-'}</span>

@@ -96,7 +96,7 @@ Signing the helper with the app's own identifier lets it inherit every existing 
 Disk Access, which a user can only add by hand. A distinct identifier would be a new client: new
 folder prompts naming it, and a new Full Disk Access row for every user.
 
-The helper's bundle, executable and display name are `Orca Agents`; its identifier, signing team
+The helper's bundle and executable names are `Orca Agents` and its display name is `Axiom Agents`; its identifier, signing team
 and designated requirement still match Orca.app. This names the existing terminal-agent process
 without changing its privacy client. Supported local macOS native chat providers also start
 under the independent host when it supports provider spawning and its executable can be resolved:
