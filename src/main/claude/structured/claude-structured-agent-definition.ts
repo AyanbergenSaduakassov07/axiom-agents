@@ -13,11 +13,9 @@ export const CLAUDE_STRUCTURED_AGENT: DirectoryAccountAgentDefinition = {
   instructionsEachStart: false,
   wakesOnBackgroundExit: 'guaranteed',
   capabilities: {
-    rewind: true,
-    fork: 'checkpoint',
-    compact: true,
-    compactInstructions: true,
-    compactBesideBackgroundTasks: true,
+    // Saved chats are read-only: claude-saved-chat-adapter implements none of these.
+    rewind: false,
+    compact: false,
     mcpServers: true,
     threadGoal: false,
     contextUsage: true,

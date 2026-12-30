@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { CONNECTOR_PROMPT_LIMITS } from '#shared/connector-prompt-contract'
 import type { ConnectorPrompt } from '#shared/connectors/connector-cloud-contract'
 import type { ExternalConversationLink } from '#shared/connectors/external-conversation-link'
-import { claudeApprovalItem } from '../claude/structured/journal/claude-structured-prompt-items'
+import { codexApprovalItem } from '../codex/structured/prompts/codex-structured-prompt-items'
 import type { ConversationChat } from '../external-conversations/external-conversation-chat'
 import {
   answerChatPrompt,
@@ -38,17 +38,10 @@ const takenId = (id: string | undefined): boolean =>
 
 describe('prompt ids longer than the cloud takes', () => {
   function approvalChat() {
-    const approval = claudeApprovalItem({
-      requestId: 'req-1',
-      promptKey: 'bash-1',
-      toolUseId: 'tu-1',
-      toolName: 'Bash',
-      kind: 'approval',
-      displayName: 'Bash',
-      input: { command: 'ls' },
-      suggestions: [],
-      questionIds: [],
-      settle: () => undefined
+    const approval = codexApprovalItem({
+      method: 'item/commandExecution/requestApproval',
+      params: { command: 'ls' },
+      detail: null
     })
     const item = {
       itemId: LONG_ID,

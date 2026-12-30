@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { claudeApprovalItem } from '../claude/structured/journal/claude-structured-prompt-items'
 import { codexApprovalItem } from '../codex/structured/prompts/codex-structured-prompt-items'
 import { formatConnectorApprovalSummary } from '../external-conversations/external-conversation-approval-summary'
 import type { ConnectorPrompt } from '../../shared/connectors/connector-cloud-contract'
@@ -40,9 +39,16 @@ function approval(body: Approval): ConnectorPrompt {
 }
 
 function promptsHolding(words: string): ConnectorPrompt[] {
-  const claude = (toolName: string, input: Record<string, unknown>, description?: string) =>
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the fields the approval item reads.
-    claudeApprovalItem({ toolName, input, description } as Parameters<typeof claudeApprovalItem>[0])
+  const tool = (toolName: string, detail: string, description?: string) =>
+    approval({
+      kind: 'approval',
+      title: `Allow ${toolName}?`,
+      toolName,
+      ...(description ? { description } : {}),
+      detail,
+      options: [{ id: 'a', label: 'Allow' }],
+      resolution: { state: 'pending' }
+    } as Approval)
   return [
     approval(
       codexApprovalItem({
@@ -51,8 +57,8 @@ function promptsHolding(words: string): ConnectorPrompt[] {
         detail: null
       })
     ),
-    approval(claude('Bash', { command: 'ls' }, words)),
-    approval(claude('Write', { file_path: 'notes.md', content: words })),
+    tool('Bash', 'ls', words),
+    tool('Write', words),
     { kind: 'question', promptId: 'p_2', question: words, header: words, options: [] }
   ]
 }
@@ -96,8 +102,8 @@ describe('what an agent or a tool wrote on a Feishu/Lark prompt', () => {
       expect(fallback).not.toMatch(SPECIAL)
       expect(visible(fallback)).toBe(
         prompt.kind === 'approval'
-          ? `Approve ${prompt.tool}: please approve or deny in Orca.`
-          : `${words}: please answer in Orca.`
+          ? `Approve ${prompt.tool}: please approve or deny in Axiom Agents.`
+          : `${words}: please answer in Axiom Agents.`
       )
     }
   })

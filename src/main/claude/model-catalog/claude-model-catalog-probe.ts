@@ -1,7 +1,5 @@
 import { claudeModelCatalogInputStamp } from './claude-model-catalog-inputs'
 import { withOrcaClaudeChatEntrypoint } from '../../../shared/agent-launch/startup/claude-chat-entrypoint'
-import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
-import type { ClaudeCliLaunch } from '../cli-capabilities/claude-cli-flag-support'
 import {
   assertStructuredAgentResolutionCurrent,
   type StructuredAgentResolutionOperation
@@ -29,12 +27,10 @@ import { readClaudeCatalogObservation } from './claude-model-catalog-observation
 import { readClaudeControlResponses } from '../sdk-transport/claude-control-responses'
 import { claudeStructuredLaunchArgs } from '../structured/launch/claude-structured-launch-args'
 import { AgentModelCatalogUnavailableError } from '../../native-chat/agent-model-catalog/agent-model-catalog-unavailable'
-import type { ClaudeLoginCheck } from '../../claude-accounts/runtime-auth/claude-login-renewal-due'
 import {
   claudeListingLogin,
   claudeUsesOwnLogin,
-  holdListingWithoutOwnLogin,
-  skipWhileLoginRenewalDue
+  holdListingWithoutOwnLogin
 } from './claude-listing-login-check'
 import { claudeConfigDirEnvPatch } from '../structured/launch/claude-config-dir-pin'
 import {
@@ -85,74 +81,6 @@ const failedExit = (outcome: string | AgentModelCatalogProbeError) =>
   outcome instanceof AgentModelCatalogProbeError && outcome.reason === 'exit'
     ? outcome.failedExit
     : undefined
-
-// Use the session's binary, environment and account for one-shot control requests.
-export async function runClaudeListing(
-  deps: ClaudeModelCatalogProbeDeps,
-  request: {
-    accountHomePath: string
-    stdin: string
-    partialOutput?: { ready: (stdout: string) => boolean; timeoutMs: number }
-    strictMcpInput?: (
-      env: NodeJS.ProcessEnv,
-      args: readonly string[],
-      login?: ClaudeLoginCheck
-    ) => Promise<string>
-    site: string
-    cwd?: string
-    signal?: AbortSignal
-    isCurrent?: () => boolean
-    /** Flags that decide what this CLI loads (a chat's discovery options), read for the resolved CLI. */
-    discovery?: (launch: ClaudeCliLaunch) => Promise<readonly string[]>
-  }
-): Promise<string> {
-  // Explicitly pinning the default directory changes the CLI's Keychain identity.
-  const { command, prefixArgs, env } = await waitForPromiseWithSignal(
-    resolveClaudeStructuredInvocation({ ...deps, signal: request.signal }, (base) => ({
-      ...base,
-      ...claudeConfigDirEnvPatch(request.accountHomePath, { env: base })
-    })),
-    request.signal
-  )
-  const launch = { command, prefixArgs, cwd: request.cwd ?? process.cwd(), env }
-  const discover = request.discovery?.(launch)
-  const discoveryArgs = discover ? await waitForPromiseWithSignal(discover, request.signal) : []
-  const login = await skipWhileLoginRenewalDue(env, request.signal)
-  const run = async (strictMcp: boolean) => {
-    const extra =
-      strictMcp && request.strictMcpInput
-        ? await request.strictMcpInput(env, discoveryArgs, login)
-        : ''
-    const args = buildClaudeModelListArgs(strictMcp, discoveryArgs)
-    request.signal?.throwIfAborted()
-    if (request.isCurrent && !request.isCurrent()) {
-      throw new Error('Listing context retired')
-    }
-    return (deps.runListing ?? runAgentModelCatalogListing)(
-      {
-        command,
-        args: [...prefixArgs, ...args, ...discoveryArgs],
-        stdin: request.stdin + extra,
-        ...(request.cwd ? { cwd: request.cwd } : {})
-      },
-      {
-        site: request.site,
-        partialOutput: extra ? request.partialOutput : undefined,
-        inheritedEnv: withOrcaClaudeChatEntrypoint(env, process.platform),
-        signal: request.signal
-      }
-    )
-  }
-  const result = await runClaudeBackgroundAttempts({
-    agentId: 'claude',
-    run: (strictMcp) => run(strictMcp).catch(listingFailure),
-    failedExit
-  })
-  if (result instanceof AgentModelCatalogProbeError) {
-    throw result
-  }
-  return result
-}
 
 // List models and settings with the same resolved executable, environment and account as sessions.
 export function createClaudeModelCatalogProbe(

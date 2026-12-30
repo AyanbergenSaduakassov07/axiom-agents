@@ -50,12 +50,6 @@ if (process.argv.includes('--orcad-smoke-load-check')) {
   void Promise.all([loadServeModules(), import('./runtime-launch/windows-breakaway-launcher')])
     .then(() => import('../backend/core-runtime-activation'))
     .then(() => process.exit(0), failStartup)
-} else if (process.argv[2] === '--orcad-structured-provider-load-check') {
-  // One-shot launch and stop commands must skip server startup and preflights.
-  void import('./native-runtime/orcad-structured-provider-smoke')
-    .then(({ smokeLoadOrcadStructuredProviders }) => smokeLoadOrcadStructuredProviders())
-    .then(() => process.exit(0))
-    .catch(failStartup)
 } else if (process.argv[2] === WINDOWS_BREAKAWAY_LAUNCH_FLAG) {
   void import('./runtime-launch/windows-breakaway-launcher').then(
     ({ runWindowsBreakawayLaunchIfRequested }) =>

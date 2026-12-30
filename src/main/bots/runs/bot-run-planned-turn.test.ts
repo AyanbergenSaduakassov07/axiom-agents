@@ -4,7 +4,6 @@ import {
   agentJournalItemKey,
   agentJournalSubmissionKey
 } from '#shared/agent-session/journal/agent-session-journal-item-key'
-import { claudeTurnLifecycleIdentity } from '../../claude/structured/turns/claude-turn-lifecycle-item'
 import {
   CLAUDE_SESSION,
   makeDeliveryDeps,
@@ -12,6 +11,14 @@ import {
   openRunJournal
 } from './bot-run-background-work.test-fixture'
 import { watchBotTurnEnds } from './bot-run-turn-watch'
+
+const claudeTurnLifecycleIdentity = (sessionId: string, turnId: string) =>
+  ({
+    provider: 'legacy',
+    agent: 'claude',
+    sessionId,
+    recordId: `turn-lifecycle:${turnId}`
+  }) as const
 
 const cleanups: (() => void)[] = []
 afterEach(() => cleanups.splice(0).forEach((cleanup) => cleanup()))

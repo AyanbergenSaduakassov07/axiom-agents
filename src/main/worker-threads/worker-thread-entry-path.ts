@@ -22,8 +22,6 @@ export const BUNDLED_BUN_AOT_WORKER_ENTRIES: Readonly<Record<string, string>> = 
     'src/main/workspaces/catalog/worker/worktree-catalog-worker-entry.js',
   'workspace-space-scan-worker-entry.js':
     'src/main/workspaces/space-analysis/workspace-space-scan-worker-entry.js',
-  'claude-conversation-fork-worker-entry.js':
-    'src/main/claude/transcripts/claude-conversation-fork-worker-entry.js',
   // Only the dev `--core` build defines these; the shipped runtime does not contain the core.
   ...(typeof __ORCA_DESKTOP_AOT_CORE_WORKERS__ === 'object'
     ? __ORCA_DESKTOP_AOT_CORE_WORKERS__

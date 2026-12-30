@@ -3,13 +3,6 @@
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { NO_LINKED_SKILLS } from '../../../native-chat/native-chat-skill-roots'
 import { enabledNativeChatVisualsSkill } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
-import type { ClaudeCliLaunch } from '../../../claude/cli-capabilities/claude-cli-flag-support'
-import {
-  claudeDiscoveryArgs,
-  claudeDiscoveryOptions
-} from '../../../claude/structured/launch/claude-discovery-options'
-import { claudeChildHomePath } from '../../../claude/structured/launch/claude-structured-child-env'
-import { claudeTakesPluginDirs } from '../../../claude/structured/launch/claude-structured-launch-flags'
 import { codexSkillRoots } from '../../../codex/structured/launch/codex-structured-skill-roots'
 import { AcpAtRestCommandCatalog } from '../../../acp/discovery/acp-at-rest-commands'
 import { acpListsCommandsAtRest } from '../../../acp/discovery/acp-model-discovery-policy'
@@ -20,11 +13,7 @@ import type { StructuredAgentSessionRuntimeDeps } from './structured-agent-sessi
 
 type AtRestDiscoveryDeps = Pick<
   StructuredAgentSessionRuntimeDeps,
-  | 'prepareSessionLinkedSkills'
-  | 'readOnlySession'
-  | 'nativeChatVisuals'
-  | 'resolveLaunchArgs'
-  | 'claudeCliFlags'
+  'prepareSessionLinkedSkills' | 'readOnlySession' | 'nativeChatVisuals'
 >
 
 /** The bot folder a launch would load; rejects when it can't be brought up to date. */
@@ -37,26 +26,6 @@ async function visualsSkill(deps: AtRestDiscoveryDeps, record: AgentSessionRecor
   return !deps.nativeChatVisuals || deps.readOnlySession?.(record.sessionId)
     ? null
     : enabledNativeChatVisualsSkill({ isEnabled: deps.nativeChatVisuals.isEnabled })
-}
-
-/** Claude's discovery flags for a resting chat, minus its own scratch folder (output, not skills). */
-export function claudeAtRestDiscovery(deps: AtRestDiscoveryDeps) {
-  return async (record: AgentSessionRecord, launch: ClaudeCliLaunch): Promise<string[]> => {
-    const [linked, visuals, configuredArgs] = await Promise.all([
-      linkedSkills(deps, record),
-      visualsSkill(deps, record),
-      deps.resolveLaunchArgs('claude')
-    ])
-    const plugins = visuals && (await claudeTakesPluginDirs(deps.claudeCliFlags, launch))
-    return claudeDiscoveryArgs(
-      claudeDiscoveryOptions({
-        configuredArgs,
-        homePath: claudeChildHomePath({ inheritedEnv: launch.env, overlay: undefined }),
-        visuals: visuals && { pluginDir: plugins ? visuals.pluginDir : null },
-        linkedRoot: linked.root
-      })
-    )
-  }
 }
 
 /** Codex's skill roots for a resting chat. A bot with no linked projects passes no linked root, so

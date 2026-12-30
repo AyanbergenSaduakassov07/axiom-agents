@@ -68,7 +68,6 @@ export const ORCAD_CHILD_ENTRY_POINTS = {
   codexRolloutHistoryReferences:
     'src/main/codex/history/cleanup/codex-rollout-history-references-worker-entry.ts',
   codexProjectTrust: 'src/main/codex/trust/project-trust/codex-project-trust-worker-entry.ts',
-  claudeConversationFork: 'src/main/claude/transcripts/claude-conversation-fork-worker-entry.ts',
   usageScanWorker: 'src/main/usage/scan-worker/usage-scan-worker-entry.ts',
   workspaceSpaceScanWorker:
     'src/main/workspaces/space-analysis/workspace-space-scan-worker-entry.ts',
@@ -141,27 +140,6 @@ const jsoncParserEsm = {
   }
 }
 
-// esbuild preserves regex literals, including the SDK's superscript Windows device-name digits.
-const claudeSdkAsciiDeviceNames = {
-  name: 'claude-sdk-ascii-device-names',
-  setup(pluginBuild) {
-    pluginBuild.onLoad(
-      { filter: /[\\/]@anthropic-ai[\\/]claude-agent-sdk[\\/]sdk\.mjs$/ },
-      async ({ path }) => {
-        const source = await readFile(path, 'utf8')
-        const regex = '/^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])$/i'
-        if (!source.includes(regex)) {
-          throw new Error(`${path} no longer contains ${regex}; update claudeSdkAsciiDeviceNames`)
-        }
-        return {
-          contents: source.replace(regex, regex.replaceAll('¹²³', '\\u00b9\\u00b2\\u00b3')),
-          resolveDir: dirname(path)
-        }
-      }
-    )
-  }
-}
-
 // undici's runtime feature table lazily probes node:sqlite for its unused cache store.
 const undiciDisableNodeSqliteProbe = {
   name: 'undici-disable-node-sqlite-probe',
@@ -192,7 +170,6 @@ const undiciDisableNodeSqliteProbe = {
 export const ORCAD_BUNDLE_PLUGINS = [
   jsoncParserEsm,
   externalNativeAddons,
-  claudeSdkAsciiDeviceNames,
   undiciDisableNodeSqliteProbe
 ]
 

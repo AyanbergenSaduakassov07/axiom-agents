@@ -21,16 +21,10 @@ import { switchFreeIdentity } from '../../native-chat/agent-session-wire/recover
 import { applyAutomaticAccountSwitchSettingsUpdate } from '../../persistence/applying-settings/automatic-account-switch-settings-update'
 import { switchTargetHold } from '../../runtime/agent-session/installation/switch-target-hold'
 import { settingsChangedPayload, windowSettings } from '../../ipc/settings/shared-settings-handlers'
-import {
-  captureSpawn,
-  setup
-} from '../../native-chat/agent-session-wire/acquisition/structured-agent-session-target-account.test-fixture'
-import { checkClaudeTarget } from '../../claude/structured/launch/claude-launch-account'
-import { getClaudeProfileRouter } from '../profiles/routing/claude-profile-installed-router'
 import { ClaudeProfileRouter } from '../profiles/routing/claude-profile-router'
 import { ClaudeAccountService } from '../service'
 import type * as ClaudeAccountFolder from '../sign-in/claude-account-folder'
-import { claudeStateFile, isSameClaudeLogin } from '../sign-in/claude-account-folder'
+import { claudeStateFile } from '../sign-in/claude-account-folder'
 import type { ClaudeCommandConfig } from '../sign-in/claude-command-process'
 
 vi.mock('../../macos-keychain/generic-password', async (importOriginal) => ({
@@ -85,87 +79,6 @@ const writeLogin = (home: string, emailAddress: string, accountUuid?: string, or
     JSON.stringify({ claudeAiOauth: { accessToken: `token-${accountUuid}` } })
   )
 }
-
-async function namedStart() {
-  const rig = await setup()
-  cleanups.push(rig.dispose)
-  return { ...rig, home: rig.accounts.homeB.path, user: () => rig.accounts.savedAccount('b') }
-}
-const refused = { reason: 'claudeAccountFolderMissing' }
-
-it('learns the user on a named start and then follows that user, not the email', async () => {
-  const { resolve, input, home, user } = await namedStart()
-  writeLogin(home, 'renamed@example.test', 'user-b', 'org-b')
-  await expect(resolve(input)).rejects.toMatchObject(refused)
-  expect(user()?.claudeUser).toBeUndefined()
-
-  writeLogin(home, 'b@example.test', 'user-b', 'org-b')
-  await Promise.all([resolve(input), resolve(input)])
-  expect(user()?.claudeUser).toEqual({ id: 'user-b', organizationUuid: 'org-b' })
-
-  writeLogin(home, 'renamed@example.test', 'user-b', 'org-b')
-  const spawn = await captureSpawn(resolve, input)
-  await expect(spawn.beforeSpawn!(spawn.cwd, spawn.env!)).resolves.toBeUndefined()
-
-  for (const [id, org] of [
-    ['user-other', 'org-b'],
-    ['user-b', 'org-other']
-  ]) {
-    writeLogin(home, 'b@example.test', id, org)
-    await expect(resolve(input)).rejects.toMatchObject(refused)
-  }
-})
-
-it('keeps the email comparison while either side lacks an ID', async () => {
-  const { resolve, input, home, user } = await namedStart()
-  writeLogin(home, 'b@example.test', 'user-b')
-  await resolve(input)
-  expect(user()?.claudeUser).toBeUndefined()
-
-  writeLogin(home, 'b@example.test', 'user-b', 'org-b')
-  await resolve(input)
-  writeLogin(home, 'b@example.test', 'user-b')
-  await resolve(input)
-  writeLogin(home, 'b@example.test', undefined, 'org-b')
-  await resolve(input)
-  writeLogin(home, 'renamed@example.test', 'user-b')
-  await expect(resolve(input)).rejects.toMatchObject(refused)
-
-  const live = { email: 'b@example.test', organizationUuid: 'org-b', organizationName: null }
-  const claudeUser = { id: 'user-b', organizationUuid: 'org-b' }
-  expect(isSameClaudeLogin({ ...live, claudeUser }, { ...live, organizationUuid: null })).toBe(true)
-})
-
-it('learns nothing when the start, account or selection changed after the login was read', async () => {
-  const { accounts, resolve, input, home, user } = await namedStart()
-  writeLogin(home, 'b@example.test', 'user-b', 'org-b')
-  const spawn = await captureSpawn(resolve, {
-    ...input,
-    targetAccount: { accountId: 'b', current: () => true }
-  })
-  expect(user()?.claudeUser?.id).toBe('user-b')
-  // Runs `change` at the last fence of a recheck, after its login read.
-  const recheck = (change: () => boolean) => {
-    accounts.forgetUser('b')
-    let fences = 0
-    const target = { accountId: 'b', current: () => ++fences < 2 || change() }
-    return checkClaudeTarget(target, getClaudeProfileRouter(), spawn.accountRecipe!)
-  }
-  await expect(recheck(() => false)).rejects.toBeDefined()
-  expect(user()?.claudeUser).toBeUndefined()
-  await recheck(() => {
-    accounts.select('b')
-    return true
-  })
-  expect(user()?.claudeUser).toBeUndefined()
-  await recheck(() => {
-    accounts.forgetUser('b')
-    return true
-  })
-  expect(user()?.claudeUser).toBeUndefined()
-  await recheck(() => true)
-  expect(user()?.claudeUser?.id).toBe('user-b')
-})
 
 function savedAccounts(rows: Partial<ClaudeManagedAccount>[], configDir?: string) {
   const root = mkdtempSync(join(tmpdir(), 'claude-account-user-'))

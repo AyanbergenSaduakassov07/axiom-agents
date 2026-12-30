@@ -1,6 +1,5 @@
 import { agentSessionFailureWords } from '../../../../shared/agent-session/failures/agent-session-failure-words'
 import { expect, it } from 'vitest'
-import { ClaudeUsageLimits } from '../../../claude/structured/journal/claude-usage-limits'
 import { runJournalTransaction } from '../database/journal-database'
 import Database from '../../../sqlite/sync-database'
 import { writeJournalDomainCurrentItem } from '../items/journal-domain-current-item'
@@ -13,10 +12,7 @@ import {
   latestNativeChatUsageLimitCut,
   latestUnresolvedNativeChatUsageLimitCut
 } from '../../../../shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
-import {
-  readAgentSessionFailureFact,
-  type AgentSessionFailureFact
-} from '../../../../shared/agent-session/failures/agent-session-failure'
+import type { AgentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
 import { queueUsageLimitApplies } from '../../../../renderer/src/components/native-chat/queue/structured-agent-session-queue-request'
 import { agentJournalSubmissionKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
 import type {
@@ -108,49 +104,6 @@ function roundTrip(
     db.close()
   }
 }
-
-it('round-trips Claude scoped and shared rejections independently of arrival order', () => {
-  const fable = { provider: 'claude', scope: 'fableWeekly', resetsAt: reset }
-  const session = { provider: 'claude', scope: '5h', resetsAt: reset }
-  const weekly = { provider: 'claude', scope: '7d' }
-  const ordinary = { provider: 'claude', scope: 'ordinaryWeekly', resetsAt: reset }
-  const cases = [
-    {
-      types: ['seven_day_overage_included'],
-      expected: { blockers: [fable], window: 'weeklyModel', resetsAt: reset }
-    },
-    ...['seven_day_opus', 'seven_day_sonnet'].map((type) => ({
-      types: [type],
-      expected: { blockers: [ordinary], window: 'weeklyModel', resetsAt: reset }
-    })),
-    ...[false, true].map((reverse) => ({
-      types: reverse
-        ? ['five_hour', 'seven_day', 'seven_day_overage_included']
-        : ['seven_day_overage_included', 'seven_day', 'five_hour'],
-      expected: { blockers: [session, weekly, fable] }
-    }))
-  ]
-  for (const { types, expected } of cases) {
-    const limits = new ClaudeUsageLimits()
-    const attempt = {}
-    for (const rateLimitType of types) {
-      limits.observe(
-        {
-          type: 'rate_limit_event',
-          rate_limit_info: {
-            status: 'rejected',
-            rateLimitType,
-            resetsAt: rateLimitType === 'seven_day' ? undefined : reset / 1000
-          }
-        },
-        at,
-        attempt
-      )
-    }
-    const row = limits.result({}, at, true, { cause: 'quota' }, undefined, attempt)
-    roundTrip(readAgentSessionFailureFact(row?.failure)!, expected)
-  }
-})
 
 it('only looks past pending switches when an unanswered send races the queue limit', () => {
   const pending: AgentJournalSubmission = {

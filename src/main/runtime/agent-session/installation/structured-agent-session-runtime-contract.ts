@@ -20,12 +20,10 @@ import type {
 import type { NativeChatShellEnvironmentPolicy } from '../../../../shared/native-chat/settings/native-chat-shell-environment'
 import type { ClaudeStructuredAuthPolicy } from '../../../claude-accounts/runtime-auth/claude-structured-auth-policy'
 import type { RuntimeAgentAccountHomeResolver } from '../model-catalog/structured-agent-model-catalog-wiring'
-import type { ClaudeCliFlagSupport } from '../../../claude/cli-capabilities/claude-cli-flag-support'
 import type { StructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
 import type { AgentSessionTurnCompletionEvent } from '../../../../shared/agent-session/view/agent-session-turn-completion-wire'
 import type { LinkedSkills } from '../../../native-chat/native-chat-skill-roots'
-import type { ClaudeStructuredSessionAdapterDeps } from '../../../claude/structured/claude-structured-session-state'
 import type { StructuredChatWorkspaceTrust } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import type { SidecarPromptSuggestionRunInput } from '../../../native-chat/prompt-suggestions/prompt-suggestion-sidecar-runner'
 
@@ -56,8 +54,6 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
     homePath?: string
     signal?: AbortSignal
   }) => Promise<StructuredAgentCommand> | StructuredAgentCommand
-  /** Which version-gated flags a Claude CLI takes; absent never passes one. */
-  claudeCliFlags?: ClaudeCliFlagSupport
   /** Gives each chat a scratch folder and the visuals skill that teaches it, and sweeps folders
    *  whose chat is gone. Wired by the real hosts only, so a test runtime never loads the bundled
    *  skill. */
@@ -65,8 +61,6 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
     /** Read this host's preference when a chat starts a provider process. */
     isEnabled: () => boolean
   }
-  /** This host's opt-in to Claude's Artifact tool in Claude chats, read at each Claude process start. */
-  nativeChatClaudeArtifactTool?: () => boolean
   /** This host's opt-in to background compaction while an agent works where supported. */
   nativeChatBackgroundCompaction?: () => boolean
   /** How this host delivers Pi Chat subagent status. */
@@ -84,7 +78,6 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
   sharedCodexServers?: () => boolean
   /** This desktop's current Codex selection is the real System Default, read without side effects. */
   codexSystemDefaultHomeSelected?: () => boolean
-  bindClaudeRateLimits?: ClaudeStructuredSessionAdapterDeps['bindAccountRateLimits']
   /** Required, and asserted at install time — saved Arguments must never be silently omitted. */
   resolveLaunchArgs: (provider: AgentSessionRecord['provider']) => Promise<string[]> | string[]
   /** Required, and asserted at install time — an absent policy must not degrade to a guess. */

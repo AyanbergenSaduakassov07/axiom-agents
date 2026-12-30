@@ -7,7 +7,6 @@ import type {
   AgentJournalTurnItem
 } from '#shared/agent-session/journal/agent-session-journal-types'
 import { connectorReplyTurnOutcome } from '#shared/agent-session/journal/journal-connector-reply-turn'
-import { claudeTurnEndForResult } from '../../../claude/structured/turns/claude-turn-lifecycle-item'
 import {
   codexTurnLifecycleState,
   codexTurnOutcome
@@ -84,11 +83,11 @@ const codexEnd = (status: string, completedAt: number): AgentJournalTurnItem => 
   }
 }
 
-// Claude's error result with no Stop deferral: completed with a failure verdict.
-const CLAUDE_ERROR = { type: 'result', subtype: 'error_during_execution', is_error: true }
-const claudeErrorEnd = (completedAt: number): AgentJournalTurnItem => ({
+const failedEnd = (completedAt: number): AgentJournalTurnItem => ({
   ...RUNNING,
-  ...claudeTurnEndForResult(CLAUDE_ERROR, completedAt)
+  state: 'completed',
+  outcome: 'failure',
+  completedAt
 })
 
 /** What the thread hears for the turn: its reply outcome, and the host's own words for it. */
@@ -122,8 +121,8 @@ describe('a person stops a turn that the agent then reports as failed', () => {
 })
 
 describe('a real failure keeps its error', () => {
-  it('with no Stop, for Codex and Claude', () => {
-    for (const end of [codexEnd('failed', NOW), claudeErrorEnd(NOW)]) {
+  it('with no Stop, for Codex and a plain failed end', () => {
+    for (const end of [codexEnd('failed', NOW), failedEnd(NOW)]) {
       const body = saved(end)
       expect(body).toMatchObject({ state: 'completed', outcome: 'failure' })
       expect(thread(body).outcome).toBe('failed')
@@ -134,7 +133,7 @@ describe('a real failure keeps its error', () => {
     stop('user-stop', NOW)
     const late = NOW + WINDOW_MS + 1
     expect(saved(codexEnd('failed', late))).toMatchObject({ outcome: 'failure' })
-    expect(saved(claudeErrorEnd(late))).toMatchObject({ outcome: 'failure' })
+    expect(saved(failedEnd(late))).toMatchObject({ outcome: 'failure' })
   })
 
   it('when it failed before the Stop', () => {

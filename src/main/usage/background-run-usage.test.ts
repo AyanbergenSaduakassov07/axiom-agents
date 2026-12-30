@@ -1,12 +1,8 @@
-import { chmod, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterAll, beforeAll, expect, it, vi } from 'vitest'
-import type { ClaudeStreamJsonConnectionHandlers } from '../claude/claude-stream-json-connection'
 import type { CodexAppServerConnectionHandlers } from '../codex/app-server/codex-app-server-connection-types'
-import { ClaudeStructuredSessionAdapter } from '../claude/structured/claude-structured-session-adapter'
-import { CLAUDE_STRUCTURED_BASE_OPTIONS } from '../claude/structured/launch/claude-structured-launch-resolution'
 import { CodexStructuredSessionAdapter } from '../codex/structured/session-lifecycle/codex-structured-session-adapter'
-import { scanClaudeUsageFiles } from '../claude-usage/scanner'
 import { scanCodexUsageFiles } from '../codex-usage/scanner'
 import { resolveCodexAutomationRunUsage } from '../codex-usage/codex-automation-run-attribution'
 import { recordCodexBackgroundUsage } from './background-run-usage'
@@ -37,89 +33,12 @@ const folder = join(root, 'release-notes')
 const worktrees = [
   { repoId: 'r', worktreeId: 'r::release-notes', path: folder, displayName: 'Release notes' }
 ]
-const acquire = (agent: 'claude' | 'codex', sessionId: string) => ({
+const acquire = (agent: 'codex', sessionId: string) => ({
   identity: { sessionId, workspaceId: 'w', hostId: 'local', agent, providerHandle: null },
   fence: 1,
   spawnToken: 'spawn',
   events: { appendItem: () => {}, appendTombstone: () => {}, publish: () => {} }
 })
-
-async function openClaude(session_id: string, readOnly?: 'look-around' | 'reply-only') {
-  let handlers: ClaudeStreamJsonConnectionHandlers = {}
-  const adapter = new ClaudeStructuredSessionAdapter({
-    resolveLaunch: async () => ({
-      pathToClaudeCodeExecutable: '/invented/claude',
-      options: { ...CLAUDE_STRUCTURED_BASE_OPTIONS, sessionId: session_id },
-      cwd: folder,
-      claudeConfigDir: root,
-      providerSessionId: session_id,
-      resumeLeafUuid: null,
-      resumesTranscript: false,
-      cliFlag: async () => 'supported',
-      continuesChain: false,
-      ...(readOnly ? { readOnly } : {})
-    }),
-    openConnection: async (_launch, opened) => {
-      handlers = opened ?? {}
-      return {
-        pid: 4243,
-        spawned: Promise.resolve(),
-        closed: false,
-        exitVerdict: { root: 'live', tree: 'live' },
-        send: async () => {},
-        close: async () => true,
-        interrupt: async () => undefined,
-        cancelAsyncMessage: async () => false,
-        setModel: async () => {},
-        setPermissionMode: async () => {},
-        applyFlagSettings: async () => {},
-        stopTask: async () => {},
-        backgroundTask: async () => false,
-        supportedModels: async () => [],
-        mcpServerStatus: async () => [],
-        initializationResult: async () => ({
-          commands: [],
-          output_style: 'default',
-          available_output_styles: ['default'],
-          models: [],
-          account: {}
-        }),
-        getSettings: async () => ({}),
-        getContextUsage: () => Promise.reject(new Error('not needed')),
-        renameSession: async () => {}
-      }
-    }
-  })
-  await adapter.acquire(acquire('claude', session_id))
-  return (id: string, inputTokens: number, outputTokens: number | 'cancelled') => {
-    const frame = { session_id, parent_tool_use_id: null }
-    const usage = {
-      input_tokens: inputTokens,
-      cache_read_input_tokens: 1_000,
-      output_tokens: 1,
-      inference_geo: 'secret-region'
-    }
-    const message = { id, role: 'assistant', model: 'claude-sonnet-4-6', usage }
-    const stream = (event: object) =>
-      handlers.onMessage?.({ ...frame, type: 'stream_event', uuid: `${id}-stream`, event })
-    stream({ type: 'message_start', message })
-    if (outputTokens === 'cancelled') {
-      return
-    }
-    // One reply arrives once per content block, then its final count.
-    for (const text of ['Secret words', 'More secret words']) {
-      handlers.onMessage?.({
-        ...frame,
-        type: 'assistant',
-        uuid: `${id}-${text.length}`,
-        request_id: `req-${id}`,
-        message: { ...message, content: [{ type: 'text', text }] }
-      })
-    }
-    stream({ type: 'message_delta', usage: { ...usage, output_tokens: outputTokens } })
-    stream({ type: 'message_stop' })
-  }
-}
 
 async function openCodex(threadId: string, ephemeral?: true) {
   let handlers: CodexAppServerConnectionHandlers = {}
@@ -195,50 +114,6 @@ const savedRollout = (threadId: string, turnId: string, counts: object) => {
   )
 }
 
-it('counts a Claude run once, even if its agent also saves it, and leaves a saved chat to its own', async () => {
-  const sessionId = '00000000-0000-4000-8000-0000000000a1'
-  const reply = await openClaude(sessionId, 'look-around')
-  reply('msg_1', 100, 40)
-  reply('msg_cancelled', 50, 'cancelled')
-  reply('msg_2', 200, 60)
-  const savedChat = await openClaude('00000000-0000-4000-8000-0000000000a2')
-  savedChat('msg_3', 9_000, 9_000)
-  const usage = { input_tokens: 100, cache_read_input_tokens: 1_000, output_tokens: 40 }
-  await saveSession(
-    ['.claude', 'projects', 'release-notes', `${sessionId}.jsonl`],
-    [
-      {
-        type: 'assistant',
-        sessionId,
-        requestId: 'req-msg_1',
-        timestamp: NOW,
-        cwd: folder,
-        message: { id: 'msg_1', model: 'claude-sonnet-4-6', usage }
-      }
-    ]
-  )
-
-  let scan = await scanClaudeUsageFiles(worktrees)
-  await vi.waitFor(async () => {
-    scan = await scanClaudeUsageFiles(worktrees)
-    expect(scan.dailyAggregates).toMatchObject([
-      {
-        model: 'claude-sonnet-4-6',
-        worktreeId: 'r::release-notes',
-        inputTokens: 350,
-        outputTokens: 101,
-        cacheReadTokens: 3_000
-      }
-    ])
-  })
-  // A restart rescans the same files.
-  const again = await scanClaudeUsageFiles(worktrees, scan.processedFiles)
-  expect(again.dailyAggregates).toEqual(scan.dailyAggregates)
-  const dir = join(root, 'background-run-usage', 'claude')
-  expect(await readdir(dir)).toEqual([`${sessionId}.jsonl`])
-  expect(await readFile(join(dir, `${sessionId}.jsonl`), 'utf8')).not.toMatch(/secret/i)
-})
-
 it('counts a Codex run once and keeps the usage of an automation run beside it', async () => {
   const startedAt = Date.parse(NOW)
   const counts = { input_tokens: 100, output_tokens: 40, total_tokens: 140 }
@@ -310,22 +185,14 @@ it('counts a Codex report that lacks its total or its last count', async () => {
 it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
   'still counts saved sessions when a background file or folder is unreadable',
   async () => {
-    const dir = join(root, 'background-run-usage')
-    const totals = async () => [
-      (await scanClaudeUsageFiles(worktrees)).dailyAggregates[0]?.inputTokens,
+    const dir = join(root, 'background-run-usage', 'codex')
+    const total = async () =>
       (await scanCodexUsageFiles(worktrees, [])).dailyAggregates[0]?.totalTokens
-    ]
-    const locked = [
-      join(dir, 'claude', '00000000-0000-4000-8000-0000000000a1.jsonl'),
-      join(dir, 'codex', 'thread-background.jsonl')
-    ]
-    await Promise.all(locked.map((path) => chmod(path, 0o000)))
-    expect(await totals()).toEqual([100, 954])
-    await chmod(join(dir, 'claude'), 0o000)
-    await chmod(join(dir, 'codex'), 0o000)
-    const withoutFolders = await totals()
-    await chmod(join(dir, 'claude'), 0o700)
-    await chmod(join(dir, 'codex'), 0o700)
-    expect(withoutFolders).toEqual([100, 280])
+    await chmod(join(dir, 'thread-background.jsonl'), 0o000)
+    expect(await total()).toBe(954)
+    await chmod(dir, 0o000)
+    const withoutFolder = await total()
+    await chmod(dir, 0o700)
+    expect(withoutFolder).toBe(280)
   }
 )

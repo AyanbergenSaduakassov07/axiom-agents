@@ -22,8 +22,8 @@ export type HostChatAnswer =
   /** The installed CLI on the host is older than chat requires. */
   | 'too-old'
   | 'no-chats'
-  /** Chat needs an API key on the host; only the terminal agent is offered, with no chat entry. */
-  | 'needs-api-key'
+  /** The host runs this agent only in a terminal, with no chat entry. */
+  | 'terminal-only'
 type ChatProgramObservation = AgentSessionChatProgram | 'unlearned'
 const chatProgramOffered = (program: ChatProgramObservation) =>
   program === 'available' || program === 'installable'
@@ -137,7 +137,7 @@ export function buildNewTabAgentMenuRows(args: {
       continue
     }
     const answer = args.hostChatAnswer(agent)
-    if (answer === 'needs-api-key') {
+    if (answer === 'terminal-only') {
       continue
     }
     if (!displayed) {

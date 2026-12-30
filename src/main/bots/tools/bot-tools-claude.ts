@@ -3,7 +3,6 @@
 // would hand them to every session). Sign-ins need a configured server, so each bot has a sign-in
 // folder of its own, made a git repo so Claude keys it to itself, mirroring the bot's servers; Claude
 // keeps a token by server name and URL, so the chats' launch config finds it.
-import type { McpHttpServerConfig, McpStdioServerConfig } from '@anthropic-ai/claude-agent-sdk'
 import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -17,6 +16,10 @@ import { toClaudeTrustKey } from '../../claude/configuration/claude-folder-trust
 import { resolveClaudeGlobalConfigFileAsync } from '../../claude/configuration/claude-folder-trust-file-async'
 import { cmdShimmedCommand } from '../../windows/windows-cmd-shim-command'
 import { withoutByteOrderMark } from '../../../shared/text/byte-order-mark'
+
+type ClaudeServerConfig =
+  | { type: 'http'; url: string; headers?: Record<string, string> }
+  | { type: 'stdio'; command: string; args?: string[]; env?: Record<string, string> }
 
 const style = process.platform === 'win32' ? 'win32' : 'posix'
 
@@ -134,7 +137,7 @@ export async function claudeOwnServerNames(
 async function claudeServerConfig(
   server: BotToolServer,
   platform?: NodeJS.Platform
-): Promise<McpHttpServerConfig | McpStdioServerConfig> {
+): Promise<ClaudeServerConfig> {
   if ('url' in server) {
     return { type: 'http', url: server.url, ...(server.headers ? { headers: server.headers } : {}) }
   }
@@ -149,7 +152,7 @@ async function claudeServerConfig(
 export async function claudeServerConfigs(
   servers: readonly BotToolServer[],
   platform?: NodeJS.Platform
-): Promise<Record<string, McpHttpServerConfig | McpStdioServerConfig>> {
+): Promise<Record<string, ClaudeServerConfig>> {
   return Object.fromEntries(
     await Promise.all(
       servers.map(async (server) => [server.name, await claudeServerConfig(server, platform)])

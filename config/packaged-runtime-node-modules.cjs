@@ -39,7 +39,6 @@ const projectDir = resolve(__dirname, '..')
 const requireFromProject = createRequire(join(projectDir, 'package.json'))
 
 const PACKAGED_RUNTIME_PACKAGE_ROOTS = [
-  '@anthropic-ai/claude-agent-sdk',
   '@orca/process-host',
   '@parcel/watcher',
   'i18next',
@@ -101,15 +100,6 @@ const NATIVE_DEBUG_AND_LINK_ARTIFACT_RE = /\.(?:pdb|lib|exp|iobj|ipdb|obj)$/i
 const MSBUILD_STATE_ARTIFACT_RE =
   /\.(?:tlog|lastbuildstate|lastcodeanalysissucceeded|recipe|sln|vcxproj(?:\.filters)?)$/i
 const MSBUILD_CONFIGURATION_DIRS = new Set(['Release', 'Debug'])
-const CLAUDE_AGENT_SDK_UNUSED_ENTRIES = [
-  join('@anthropic-ai', 'claude-agent-sdk', 'browser-sdk.js'),
-  join('@anthropic-ai', 'claude-agent-sdk', 'bridge.mjs'),
-  join('@anthropic-ai', 'claude-agent-sdk', 'core.mjs'),
-  join('@anthropic-ai', 'claude-agent-sdk', 'extractFromBunfs.js'),
-  join('@anthropic-ai', 'claude-agent-sdk', 'testing.mjs')
-]
-// Package entry points prunePackagedBuildOnlyArtifacts deletes on purpose; the import guard skips them.
-const PRUNED_UNUSED_RUNTIME_ENTRIES = [...CLAUDE_AGENT_SDK_UNUSED_ENTRIES]
 
 function findPackageRootJsonPath(packageName, startDir) {
   let dir = startDir
@@ -674,18 +664,6 @@ function prunePackagedBuildOnlyArtifacts(resourcesDir) {
   })
   rmSync(join(nodeModulesDir, 'ssh2', 'test'), { recursive: true, force: true })
   rmSync(join(nodeModulesDir, 'ssh2', 'README.md'), { force: true })
-  // Desktop runtime only imports the root sdk.mjs export; browser/bridge/core/extract subpaths and core-*.mjs chunks are unused.
-  for (const unusedEntry of CLAUDE_AGENT_SDK_UNUSED_ENTRIES) {
-    rmSync(join(nodeModulesDir, unusedEntry), { force: true })
-  }
-  const claudeSdkDir = join(nodeModulesDir, '@anthropic-ai', 'claude-agent-sdk')
-  if (existsSync(claudeSdkDir)) {
-    for (const entry of readdirSync(claudeSdkDir)) {
-      if (/^core-.*\.mjs$/.test(entry)) {
-        rmSync(join(claudeSdkDir, entry), { force: true })
-      }
-    }
-  }
   // i18next Node exports resolve to dist/cjs and dist/esm; UMD and root bundles are browser-only.
   const i18nextDir = join(nodeModulesDir, 'i18next')
   if (existsSync(i18nextDir)) {
@@ -864,7 +842,7 @@ function prunePackagedRuntimeNodeModules(resourcesDir, electronPlatformName, ele
   // Why: a prune that deletes a file some entry point imports ships an app that fails only when
   // that module first loads (#52890: koffi's static.js broke dictation).
   const brokenReferences = pathsBeforePrune
-    ? prunedRuntimeModuleReferences(nodeModulesDir, pathsBeforePrune, PRUNED_UNUSED_RUNTIME_ENTRIES)
+    ? prunedRuntimeModuleReferences(nodeModulesDir, pathsBeforePrune)
     : []
   if (brokenReferences.length > 0) {
     throw new Error(

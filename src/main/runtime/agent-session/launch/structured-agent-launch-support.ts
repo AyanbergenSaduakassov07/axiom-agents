@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto'
-import { claudeSdkApiKeyAuthenticates } from '../../../claude/claude-sdk-api-key-gate'
 import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
@@ -133,19 +132,6 @@ export async function structuredAgentHostAlternativeReady(
   return program.hostAlternative(env, settings).catch(() => false)
 }
 
-/** Claude chat runs on the Agent SDK, which a subscription must never drive. */
-export async function structuredChatLacksApiKey(
-  agent: string,
-  host: LaunchSettingsHost
-): Promise<boolean> {
-  if (agent !== 'claude') {
-    return false
-  }
-  const settings = host.requireStore().getSettings()
-  const env = await resolveHostStructuredAgentLaunchEnvironment(agent, settings)
-  return !(await claudeSdkApiKeyAuthenticates(env))
-}
-
 /** Pi asks no approvals: without the user's Full access, only its terminal runs. */
 export function structuredChatLacksFullAccess(agent: string, host: LaunchSettingsHost): boolean {
   return agent === 'pi' && !piChatHasFullAccess(host.requireStore().getSettings())
@@ -168,10 +154,7 @@ export async function structuredAgentLaunchAdmission(
   workspaceAccessDenied?: true
   installedVersion?: string
 }> {
-  if (
-    structuredChatLacksFullAccess(agent, host) ||
-    (await structuredChatLacksApiKey(agent, host))
-  ) {
+  if (structuredChatLacksFullAccess(agent, host)) {
     return { supported: false }
   }
   if (structuredAgentRuntimeMetadata(agent)?.chatProgram?.onlyHostAlternative?.()) {

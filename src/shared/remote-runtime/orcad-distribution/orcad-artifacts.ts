@@ -320,7 +320,6 @@ export const ORCAD_ARTIFACTS: readonly OrcadArtifact[] = [
   { filename: 'speech-migration-worker-entry.js' },
   { filename: 'claude-profile-setup-worker-entry.js' },
   // Claude fork and rewind copy a transcript in a worker thread, off the event loop.
-  { filename: 'claude-conversation-fork-worker-entry.js' },
   // Stats & Usage scans this host's agent transcripts in a worker thread, off the event loop.
   { filename: 'usage-scan-worker-entry.js' },
   { filename: 'workspace-space-scan-worker-entry.js' },

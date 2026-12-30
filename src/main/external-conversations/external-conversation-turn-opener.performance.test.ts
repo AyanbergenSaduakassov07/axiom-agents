@@ -12,7 +12,6 @@ import {
 } from '#shared/agent-session/journal/agent-session-journal-item-key'
 import { agentSessionSendBodyFingerprint } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
 import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
-import { claudeTurnLifecycleIdentity } from '../claude/structured/turns/claude-turn-lifecycle-item'
 import { ensureAgentSessionAttachmentClaimTables } from '../native-chat/agent-session-attachments/agent-session-attachment-claims'
 import { applyJournalDomainDispatch } from '../native-chat/agent-session-journal/dispatch/journal-domain-dispatch'
 import { applyJournalDomainItem } from '../native-chat/agent-session-journal/items/journal-domain-item'
@@ -25,6 +24,14 @@ import { JournalSqlScope } from '../native-chat/agent-session-journal/chat-reads
 import Database from '../sqlite/sync-database'
 import type { ConversationChat } from './external-conversation-chat'
 import { endedTurn, turnOpenerOf } from './external-conversation-ended-turn'
+
+const claudeTurnLifecycleIdentity = (sessionId: string, turnId: string) =>
+  ({
+    provider: 'legacy',
+    agent: 'claude',
+    sessionId,
+    recordId: `turn-lifecycle:${turnId}`
+  }) as const
 
 // STA-25186 (regression from #61239): resolving a background follow-up's origin opener via
 // turnOpenerOf previously issued an unbounded operationWindow scan from the origin turn through

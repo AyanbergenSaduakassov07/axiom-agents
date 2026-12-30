@@ -56,19 +56,6 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     ])
   },
   ...getChatBehaviorCompactionEntries(),
-  claudeArtifactTool: {
-    targetSectionId: 'chat-claude-artifact-tool',
-    title: translate('components.settings.nativeChat.claudeArtifactToolTitle', 'Claude Artifacts'),
-    description: translate(
-      'components.settings.nativeChat.claudeArtifactToolCopy',
-      'Let Claude publish to claude.ai. Adds context and usage to every request starting with the next agent launch.'
-    ),
-    keywords: searchKeywords([
-      ['components.settings.nativeChat.claudeArtifactToolSearchArtifacts', 'artifacts'],
-      ['components.settings.nativeChat.claudeArtifactToolSearchPublish', 'publish'],
-      ['components.settings.nativeChat.claudeArtifactToolSearchTokens', 'tokens']
-    ])
-  },
   sendShortcut: {
     targetSectionId: 'chat-send-shortcut',
     title: translate('components.settings.nativeChat.sendShortcutTitle', 'Send messages with'),

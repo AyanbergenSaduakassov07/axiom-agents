@@ -13,7 +13,6 @@ import {
   observeStructuredAgentLaunch,
   resolveHostStructuredAgentLaunchEnvironment,
   structuredAgentHostAlternativeReady,
-  structuredChatLacksApiKey,
   structuredChatLacksFullAccess,
   type LaunchEnvironmentSettings
 } from './structured-agent-launch-support'
@@ -68,6 +67,9 @@ async function observeHostAgent(
       return { agent, state: ready ? 'available' : 'unknown' }
     }
   }
+  if (agent === 'claude') {
+    return { agent, state: 'refused', reason: 'terminal-only' }
+  }
   if (!supportsLocation(HOST_LOCATION) || chatProgram?.onlyHostAlternative?.()) {
     const reason = structuredChatUnavailableOnPlatform(agent, process.platform)
       ? 'windows'
@@ -76,9 +78,6 @@ async function observeHostAgent(
   }
   if (structuredChatLacksFullAccess(agent, host)) {
     return { agent, state: 'refused', reason: 'agent' }
-  }
-  if (await structuredChatLacksApiKey(agent, host).catch(() => true)) {
-    return { agent, state: 'refused', reason: 'api-key-required' }
   }
   // A failed probe or an unrunnable Command setting says nothing about the installed release.
   const seen = await observeStructuredAgentLaunch(agent, async () => homedir(), host, false).catch(

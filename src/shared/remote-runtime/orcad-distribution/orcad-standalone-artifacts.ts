@@ -36,7 +36,6 @@ const STANDALONE_COMMON_FILES: readonly string[] = [
   'worker-thread-child-process-entry.js',
   'speech-migration-worker-entry.js',
   'claude-profile-setup-worker-entry.js',
-  'claude-conversation-fork-worker-entry.js',
   'usage-scan-worker-entry.js',
   'workspace-space-scan-worker-entry.js',
   'stt-worker.js',

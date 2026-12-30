@@ -1,23 +1,7 @@
 import { asRecord } from '../../../ai-vault/parsing/session-record-fields'
 import { claudeMessageWithoutSyntheticText } from '../../../../shared/agent-hook-listener/providers/claude/transcripts/claude-synthetic-message'
-import type { ClaudeJournalTranslator } from './claude-journal-translator-contract'
 
 export { claudeMessageWithoutSyntheticText }
-
-export function withClaudeConversationContent(
-  handle: ClaudeJournalTranslator['handle']
-): ClaudeJournalTranslator['handle'] {
-  return (event) => {
-    if (event.type === 'message') {
-      const message = claudeMessageWithoutSyntheticText(event.message)
-      if (!message) {
-        return
-      }
-      event = { ...event, message }
-    }
-    handle(event)
-  }
-}
 
 export function isClaudeInjectedUserMessage(frame: Record<string, unknown>): boolean {
   return (

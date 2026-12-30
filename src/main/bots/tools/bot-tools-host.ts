@@ -22,7 +22,6 @@ import {
   type BotToolNewCredential
 } from './bot-tools-file'
 import { resolveBotToolInput, withSavedBotToolHeaders } from './bot-tool-details'
-import { claudeBotToolProblems } from './bot-tools-claude-check'
 import { acpLaunchSpecFor } from '../../agent-acp/acp-launch-registry'
 import { redactBotToolProblems } from './bot-tool-redaction'
 import { cliWithLaunchTools, withRelayProblems } from './bot-launch-tools'
@@ -114,7 +113,10 @@ export async function botToolProblems(
 ): Promise<Record<string, BotToolProblem>> {
   const own = (await readBotToolServers(cli.folder)).filter((tool) => only?.has(tool.name) ?? true)
   // Its chats start without them, so each row says why instead of looking ready.
-  const off = acpLaunchSpecFor(cli.agent)?.botToolsOff
+  const off =
+    cli.agent === 'claude'
+      ? 'Claude runs only in a terminal'
+      : acpLaunchSpecFor(cli.agent)?.botToolsOff
   if (off) {
     const detail = `Off: ${off}.`
     return Object.fromEntries(own.map((server) => [server.name, { kind: 'failed', detail }]))
@@ -140,10 +142,6 @@ export async function botToolProblems(
   }
   signal?.throwIfAborted()
   const launch = await cliWithLaunchTools(cli, servers)
-  if (cli.agent === 'claude') {
-    const checked = await claudeBotToolProblems(launch.cli, launch.tools, signal)
-    return { ...withRelayProblems(cli, servers, redactBotToolProblems(checked, servers)), ...taken }
-  }
   const known = new Set<string>()
   const recordRefused = (name: string): void => {
     known.add(name)

@@ -26299,11 +26299,6 @@
         "bareGitHubReferencesSearchNumber": "議題編號",
         "bareGitHubReferencesSearchAutolink": "自動連結",
         "bareGitHubReferencesSearchPreview": "預覽",
-        "claudeArtifactToolCopy": "允許 Claude 發布至 claude.ai。從下次啟動代理程式起，每次請求都會加入上下文並增加用量。",
-        "claudeArtifactToolSearchArtifacts": "成品",
-        "claudeArtifactToolSearchPublish": "發佈",
-        "claudeArtifactToolSearchTokens": "權杖",
-        "claudeArtifactToolTitle": "Claude Artifacts",
         "continueInTerminalButtonTitle": "顯示「在終端機中開啟副本」按鈕",
         "continueInTerminalButtonSearchCli": "CLI"
       },

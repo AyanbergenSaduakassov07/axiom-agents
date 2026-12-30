@@ -200,10 +200,7 @@ export function useAgentMenuObservation(
       availability?.state === 'received' ? availability.byAgent.get(agent) : undefined
     if (published?.state === 'refused') {
       const r = published.reason
-      if (r === 'api-key-required') {
-        return 'needs-api-key'
-      }
-      return r === 'windows' || r === 'too-old' ? r : 'not-on-host'
+      return r === 'windows' || r === 'too-old' || r === 'terminal-only' ? r : 'not-on-host'
     }
     return published ? preliminary : 'not-on-host'
   }

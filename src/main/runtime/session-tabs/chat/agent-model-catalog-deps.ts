@@ -11,7 +11,7 @@ import type { StructuredAgentSessionRuntimeDeps } from '../../agent-session/inst
 import type { StructuredChatHost, StructuredChatHostDeps } from './structured-chat-host-contract'
 
 type AgentModelCatalogDeps = StructuredAgentModelCatalogDeps &
-  Pick<StructuredAgentSessionRuntimeDeps, 'bindClaudeRateLimits' | 'createWorkspacePathResolver'>
+  Pick<StructuredAgentSessionRuntimeDeps, 'createWorkspacePathResolver'>
 
 /** How the chat host and the model catalog both start an agent: its command, arguments, account and folder. */
 export function agentModelCatalogDeps(
@@ -41,8 +41,6 @@ export function agentModelCatalogDeps(
       isTuiAgent(agent) ? structuredAgentLaunchEnv(agent, getSettings()) : {},
     resolveAgentCommandSettings: () => getSettings(),
     resolveCodexAccountKind: (home) => resolveStructuredCodexAccountKind(home, getSettings()),
-    bindClaudeRateLimits: (home, accountId) =>
-      host.accounts.usageRateLimits()?.bindClaudeRateLimits(home, accountId),
     resolveAgentAccountHome: (agent) => structuredAccountHomes.resolve(agent, 'catalog'),
     ...(prepareCodexCatalogProbeHome ? { prepareCodexCatalogProbeHome } : {})
   }

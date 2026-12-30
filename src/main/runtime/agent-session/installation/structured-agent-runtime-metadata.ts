@@ -22,7 +22,6 @@ import { CLAUDE_CLI_CONVERSATIONS } from '../../../claude/claude-cli-conversatio
 import { CODEX_CLI_CONVERSATIONS } from '../../../codex/history/journal-views/codex-cli-conversations'
 import { isNativeLocalLocation as supportsCodexStructuredLocation } from '../../../../shared/execution-host/execution-host'
 import { followsDesktopClaudeSelection } from '../../../claude/structured/launch/claude-launch-account'
-import { supportsClaudeStructuredLocation } from '../../../claude/structured/launch/claude-structured-location-support'
 import { supportsAcpStructuredLocation } from '../../../acp/session/acp-structured-location-support'
 import { PI_RPC_RUNTIME_METADATA } from '../../../pi/rpc-runtime-metadata'
 import { MUSE_MSP_RUNTIME_METADATA } from './muse-msp-runtime-metadata'
@@ -225,7 +224,7 @@ export const STRUCTURED_AGENT_RUNTIME_CATALOG: readonly StructuredAgentRuntimeCa
       chatProgram: cliChatProgram('claude'),
       modelCatalog: claudeModelCatalogDiscovery,
       ...CLAUDE_CLI_CONVERSATIONS,
-      supportsLocation: supportsClaudeStructuredLocation,
+      supportsLocation: () => false,
       // With neither, a launch keeps the record's home (prepareClaudeLaunchAccount).
       launchFollowsSelection: (launchEnv) =>
         getClaudeProfileRouter() !== undefined || followsDesktopClaudeSelection(launchEnv),
