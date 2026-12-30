@@ -43,7 +43,7 @@ const APP_ROLE = ', another app your owner lets ask you (not a person, not your 
 // Source-assigned ids only: a value with anything else is left out rather than escaped.
 const SOURCE_ID = /^[A-Za-z0-9._/#-]+$/
 const DISCORD_USER_ID = /^\d{17,19}$/
-const LABEL = /^\[Orca: [^\n]*\]$/
+const LABEL = /^\[Axiom Agents: [^\n]*\]$/
 const OPENER = /^<{3,}$/
 
 const sourceId = (id: string): string | null => (SOURCE_ID.test(id) ? id : null)
